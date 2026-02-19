@@ -1,9 +1,13 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_start/Feature/Profile/Admin/admin_setting_screen.dart';
 import 'package:flutter_start/LocationPermission/location_screen.dart';
+import 'package:flutter_start/ViewModel/request_form_view_model.dart';
 import 'package:flutter_start/Widget/category_label.dart';
 import 'package:flutter_start/Widget/field_label.dart';
 import 'package:flutter_start/loging_screen.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:permission_handler/permission_handler.dart';
 
@@ -22,6 +26,8 @@ class _AdminProfile extends State<AdminProfile> {
   bool _notificationEnabled = false;
   bool isStudent = true;
   bool isStaff = false;
+
+  final vm = RequestFormViewModel();
   @override
   void initState(){
     super.initState();
@@ -86,6 +92,52 @@ class _AdminProfile extends State<AdminProfile> {
     );
   }
 
+  File? _image;
+  final ImagePicker _picker = ImagePicker();
+
+  Future<void> _pickImage(ImageSource source) async {
+    final XFile? pickedFile = await _picker.pickImage(
+      source: source,
+      imageQuality: 70, // compress image
+    );
+
+    if (pickedFile != null) {
+      setState(() {
+        _image = File(pickedFile.path);
+      });
+    }
+  }
+
+  void _showImageSourceDialog() {
+    showModalBottomSheet(
+      context: context,
+      builder: (_) {
+        return SafeArea(
+          child: Wrap(
+            children: [
+              ListTile(
+                leading: Icon(Icons.camera_alt),
+                title: Text("Take Photo"),
+                onTap: () {
+                  Navigator.pop(context);
+                  _pickImage(ImageSource.camera);
+                },
+              ),
+              ListTile(
+                leading: Icon(Icons.photo),
+                title: Text("Choose from Gallery"),
+                onTap: () {
+                  Navigator.pop(context);
+                  _pickImage(ImageSource.gallery);
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (BuildContext context, BoxConstraints constraints) { 
@@ -93,7 +145,9 @@ class _AdminProfile extends State<AdminProfile> {
       var screenHeight = constraints.maxHeight;
       return Scaffold(  
         backgroundColor: Colors.grey.shade100,
-        body: CustomScrollView(  
+        body: SafeArea(
+          top: true,
+          child: CustomScrollView(  
           slivers: [
             // SliverAppBar(
             //   floating: true,
@@ -107,7 +161,6 @@ class _AdminProfile extends State<AdminProfile> {
               padding: EdgeInsets.all(16),
               sliver: SliverList(
                 delegate: SliverChildListDelegate([
-                  SizedBox(height: MediaQuery.of(context).padding.top),
                   //Title App Bar
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
@@ -223,9 +276,33 @@ class _AdminProfile extends State<AdminProfile> {
                       children: [
                         Row(
                           children: [
-                            CircleAvatar(
-                              radius: 30,
-                              backgroundImage: AssetImage('assets/luffy_gear5.png'),
+                            Stack(
+                              children: [
+                                CircleAvatar(
+                                  radius: 30,
+                                  backgroundImage: _image != null
+                                      ? FileImage(_image!)
+                                      : AssetImage('assets/luffy_gear5.png')
+                                          as ImageProvider,
+                                ),
+                                Positioned(
+                                  bottom: -15,
+                                  right: -10,
+                                  
+                                  child: IconButton(
+                                    onPressed: () {
+                                      _showImageSourceDialog();
+                                    },
+                                    icon: Icon(LucideIcons.camera, size: 20),
+                                    padding: EdgeInsets.all(4),
+                                    constraints: const BoxConstraints(),
+                                    visualDensity: VisualDensity.standard,
+                                    style: ButtonStyle(
+                                      backgroundColor: WidgetStateProperty.all(Colors.white),
+                                    ),
+                                  )
+                                )
+                              ],
                             ),
                             SizedBox(width: 10),
                             Expanded(
@@ -609,25 +686,61 @@ class _AdminProfile extends State<AdminProfile> {
                             )
                           ],
                         ),
+                        
                         SizedBox(height: screenHeight * 0.02),
-                        Row(
+
+                        if(isStudent) Row(
                           children: [
                             CategoryLabel(
                               label: "Class",
+                              items: vm.classCategories,
+                              selectedValue: vm.selectedClass,
+                              onSelected: (value){
+                                setState(() {
+                                  vm.updateClass(value);
+                                });
+                              },
                             ),
                             SizedBox(width: screenWidth * 0.03),
                             CategoryLabel(
                               label: "Status",
-                            )
+                              items: vm.statusCategories,
+                              selectedValue: vm.selectedStatus,
+                              onSelected: (value){
+                                setState(() {
+                                  vm.updateStatus(value);
+                                });
+                              },
+                            ),
+                          ],
+                        ),
+                        if(isStaff) Row(
+                          children: [
+                            CategoryLabel(
+                              label: "Status",
+                              items: vm.statusCategories,
+                              selectedValue: vm.selectedStatus,
+                              onSelected: (value){
+                                setState(() {
+                                  vm.updateStatus(value);
+                                });
+                              },
+                            ),
                           ],
                         ),
                         SizedBox(height: screenHeight * 0.02),
-
                         Row(
                           children: [
                             CategoryLabel(
                               label: "Month",
-                            )
+                              items: vm.monthCategories,
+                              selectedValue: vm.selectedMonth,
+                              onSelected: (value){
+                                setState(() {
+                                  vm.updateMonth(value);
+                                });
+                              },
+                            ),
                           ],
                         ),
                         SizedBox(height: screenHeight * 0.04),
@@ -673,6 +786,7 @@ class _AdminProfile extends State<AdminProfile> {
             ),
           ],
         ),
+      )
       );
     }
     );

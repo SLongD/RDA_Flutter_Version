@@ -3,18 +3,25 @@ import 'package:flutter_start/ViewModel/request_form_view_model.dart';
 import 'package:provider/provider.dart';
 
 class CategoryLabel extends StatefulWidget {
-  final String? label;
-  final IconData? icon;
-  final double? width;
-  final bool? isNoIcon;
+  final String label;
+  final List<String> items;
+  final String? selectedValue;
+  final Function(String) onSelected;
+
+  final IconData? icon; 
+  final double? width; 
+  final bool? isNoIcon; 
   final double? height;
 
   const CategoryLabel({
     super.key,
-    this.label,
-    this.icon,
-    this.width,
-    this.isNoIcon,
+    required this.label,
+    required this.items,
+    required this.selectedValue,
+    required this.onSelected,
+    this.icon, 
+    this.width, 
+    this.isNoIcon, 
     this.height,
   });
 
@@ -45,7 +52,7 @@ class _CategoryLabelState extends State<CategoryLabel> {
         offset.dx + size.width,
         offset.dy + size.height,
       ),
-      items: vm.categories.map((String category) {
+      items: widget.items.map((String category) {
         return PopupMenuItem<String>(
           value: category,
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
@@ -56,8 +63,8 @@ class _CategoryLabelState extends State<CategoryLabel> {
         );
       }).toList(),
     ).then((value) {
-      if (value != null && context.mounted) {
-        context.read<RequestFormViewModel>().updateCategory(value);
+      if (value != null) {
+        widget.onSelected(value);
       }
     });
   }
@@ -95,10 +102,10 @@ class _CategoryLabelState extends State<CategoryLabel> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Expanded(
-                    child: vm.selectedCategory != null &&
-                            vm.selectedCategory!.isNotEmpty
+                    child: widget.selectedValue != null &&
+                            widget.selectedValue!.isNotEmpty
                         ? Text(
-                            vm.selectedCategory!,
+                            widget.selectedValue!,
                             style: const TextStyle(color: Colors.black),
                           )
                         : const Text(

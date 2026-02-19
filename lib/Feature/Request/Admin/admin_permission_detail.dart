@@ -132,7 +132,6 @@ class _AdminPermissionDetail extends State<AdminPermissionDetail> {
                               ),
                             ),
                             const SizedBox(height: 10),
-                            if (!isEdit)
                               Row(
                                 children: [
                                   FieldLabel(
@@ -150,43 +149,8 @@ class _AdminPermissionDetail extends State<AdminPermissionDetail> {
                                       isNoIcon: false),
                                 ],
                               ),
-                            if (isEdit)
-                              Row(
-                                children: [
-                                  CategoryLabel(
-                                    label: 'Category',
-                                    icon: Icons.schedule,
-                                    isNoIcon: true,
-                                  ),
-                                ],
-                              ),
+                            
                             const SizedBox(height: 20),
-                            if (isEdit)
-                              Row(
-                                children: [
-                                  DatePickLabel(
-                                    label: "Date",
-                                    startDate: requestDate,
-                                    onDateChanged: (date) {
-                                      setState(() {
-                                        requestDate = date;
-                                      });
-                                    },
-                                  ),
-                                  SizedBox(width: screenWidth * 0.04),
-                                  TimePickLabel(
-                                    label: "Arrive Time",
-                                    initialTime: arrivedTime,
-                                    onTimeChanged: (time) {
-                                      setState(() {
-                                        arrivedTime = time;
-                                      });
-                                    },
-                                  )
-                                ],
-                              ),
-                            const SizedBox(height: 20),
-                            if (!isEdit)
                               Row(
                                 children: [
                                   FieldLabel(
@@ -204,50 +168,7 @@ class _AdminPermissionDetail extends State<AdminPermissionDetail> {
                                 ],
                               ),
                             //const SizedBox(height: 20),
-                            if (isEdit)
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const Text(
-                                    'Shift',
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: CheckBoxLabel(
-                                          label: 'Morning',
-                                          onChanged: (value) {
-                                            vm.updateShift('Morning');
-                                          },
-                                        ),
-                                      ),
-                                      Expanded(
-                                        child: CheckBoxLabel(
-                                          label: 'Afternoon',
-                                          onChanged: (value) {
-                                            vm.updateShift('Afternoon');
-                                          },
-                                        ),
-                                      ),
-                                      Expanded(
-                                        child: CheckBoxLabel(
-                                          label: 'Full-day',
-                                          onChanged: (value) {
-                                            vm.updateShift('Full-day');
-                                          },
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
                             const SizedBox(height: 20),
-                            if (!isEdit)
                               FieldLabel(
                                 label: "Reason for Leave *",
                                 value: widget.detailData?.description ??
@@ -255,66 +176,6 @@ class _AdminPermissionDetail extends State<AdminPermissionDetail> {
                                 width: double.infinity,
                                 isNoIcon: true,
                                 height: screenHeight * 0.2,
-                              ),
-                            if (isEdit) TextFieldLabel(),
-                            const SizedBox(height: 20),
-                            if (isEdit)
-                              SizedBox(
-                                width: double.infinity,
-                                child: ElevatedButton(
-                                  onPressed: () {
-                                    // Handle submit
-                                    pvm.updatePermission(
-                                        widget.detailData?.id ?? "No Id",
-                                        PermissionModel(
-                                            id: widget.detailData?.id ??
-                                                "No Id",
-                                            name: "Permission Request",
-                                            description:
-                                                vm.reasonController.text,
-                                            category: vm.selectedCategory ??
-                                                "No Selected",
-                                            requestDate:
-                                                requestDate?.toFormattedDate ??
-                                                    "No Date",
-                                            status: "Pending",
-                                            requestTime:
-                                                arrivedTime?.toFormattedTime ??
-                                                    "No Time",
-                                            shift:
-                                                vm.selectedShift ?? "Morning",
-                                            createdAt:
-                                                DateTime.now().toString(),
-                                            updatedAt:
-                                                DateTime.now().toString()));
-                                    vm.updateMenuOpen(false);
-                                    Navigator.pop(context);
-                                  },
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.blue,
-                                    padding: const EdgeInsets.symmetric(
-                                        vertical: 14),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(14),
-                                    ),
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: const [
-                                      Icon(Icons.send,
-                                          size: 20, color: Colors.white),
-                                      SizedBox(width: 10),
-                                      Text(
-                                        'Submit',
-                                        style: TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 18,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
                               ),
                           ],
                         ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_start/CustomComponent/admin_app_bar.dart';
 import 'package:flutter_start/Widget/schedule_card.dart';
+import 'package:flutter_start/service/excel_upload_service.dart';
 
 class ScheduleScreen extends StatefulWidget {
   const ScheduleScreen({super.key});
@@ -46,6 +47,9 @@ class _ScheduleScreenState extends State<ScheduleScreen> with SingleTickerProvid
     },
   ];
 
+
+  
+
   @override
   void initState() {
     super.initState();
@@ -88,10 +92,76 @@ class _ScheduleScreenState extends State<ScheduleScreen> with SingleTickerProvid
     });
   }
 
-  void _uploadExcel() {
-    // Add your upload Excel functionality here
-    print('Upload Excel tapped');
-    _toggleFab(); // Close the FAB after action
+  // ─── NEW: Upload handler ───────────────────────────────────────────────────
+  Future<void> _uploadExcel() async {
+    _toggleFab();
+
+    //setState(() => _isUploading = true);
+
+    try {
+      final parsedData = await ExcelUploadService.pickAndParseExcel();
+
+      if (parsedData == null) {
+        // User cancelled — do nothing
+        return;
+      }
+
+      if (parsedData.isEmpty) {
+        _showSnackbar('Excel file is empty or has no data rows.', isError: true);
+        return;
+      }
+
+      // Map parsed Excel rows → your scheduleData format
+      // Adjust the key names to match your Excel column headers exactly
+      final newSchedules = parsedData.map((row) {
+        return {
+          'name': row['Name'] ?? '',
+          'shift': row['Shift'] ?? '',
+          'type': row['Type'] ?? '',
+          'startTime': row['Start Time'] ?? '',
+          'endTime': row['End Time'] ?? '',
+          'duration': row['Duration'] ?? '',
+          'color': _colorFromShift(row['Shift'] ?? ''),
+        };
+      }).toList();
+
+      setState(() {
+        scheduleData.addAll(newSchedules);
+      });
+
+      _showSnackbar('✓ ${newSchedules.length} schedules imported successfully!');
+    } catch (e) {
+      _showSnackbar('Failed to upload: $e', isError: true);
+    } finally {
+      //setState(() => _isUploading = false);
+    }
+  }
+
+  // Map shift name → color (customize as needed)
+  Color _colorFromShift(String shift) {
+    switch (shift.toLowerCase()) {
+      case 'morning':
+        return Colors.green;
+      case 'afternoon':
+        return Colors.orange;
+      case 'evening':
+        return Colors.black87;
+      default:
+        return Colors.blue;
+    }
+  }
+
+  void _showSnackbar(String message, {bool isError = false}) {
+    ScaffoldMessenger.of(context).clearSnackBars();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: isError ? Colors.red.shade600 : Colors.green.shade600,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        duration: const Duration(seconds: 3),
+      ),
+    );
   }
 
   @override
@@ -164,7 +234,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> with SingleTickerProvid
               child: GestureDetector(
                 onTap: _toggleFab,
                 child: Container(
-                  color: Colors.black.withValues(alpha: 0.5),
+                  color: Colors.black.withValues(alpha: 0.2),
                 ),
               ),
             ),
@@ -314,3 +384,5 @@ class _ScheduleScreenState extends State<ScheduleScreen> with SingleTickerProvid
   }
 }
 
+
+  

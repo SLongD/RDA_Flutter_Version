@@ -7,6 +7,7 @@ import 'package:flutter_start/Widget/check_box_label.dart';
 import 'package:flutter_start/Widget/date_pick_label.dart';
 import 'package:flutter_start/Widget/time_pick_label.dart';
 import 'package:flutter_start/extensions/date_time_extension.dart';
+import 'package:lucide_icons/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
 class PermissionRequestBottomsheet extends StatefulWidget {
@@ -33,7 +34,7 @@ class _PermissionRequestBottomsheetState
   @override
   Widget build(BuildContext context) {
     final statusBarHeight = MediaQuery.of(context).padding.top;
-    
+
     return Consumer2<RequestFormViewModel, PermissionViewModel>(
       builder: (context, vm, pvm, child) {
         return Stack(
@@ -120,8 +121,15 @@ class _PermissionRequestBottomsheetState
                         Row(
                           children: [
                             CategoryLabel(
-                              label: 'Category',
-                              icon: Icons.schedule,
+                              label: "Category",
+                              items: vm.categories,
+                              selectedValue: vm.selectedCategory,
+                              onSelected: (value){
+                                setState(() {
+                                  vm.updateCategory(value);
+                                });
+                              },
+                              icon: LucideIcons.calendar,
                               isNoIcon: true,
                             ),
                           ],
@@ -158,7 +166,7 @@ class _PermissionRequestBottomsheetState
                           ],
                         ),
                         const SizedBox(height: 20),
-                        
+
                         // Shift Selection
                         const Text(
                           'Shift',
@@ -190,7 +198,7 @@ class _PermissionRequestBottomsheetState
                         ),
 
                         const SizedBox(height: 20),
-                        
+
                         // Reason for Leave
                         RichText(
                           text: TextSpan(
@@ -240,37 +248,34 @@ class _PermissionRequestBottomsheetState
                               if (startDate == null || time == null) {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(
-                                    content: Text(
-                                        'Please select date and time'),
-                                  ),
-                                );
-                                return;
-                              }
-                              
-                              if (reasonController.text.isEmpty) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text(
-                                        'Please provide a reason'),
+                                    content:
+                                        Text('Please select date and time'),
                                   ),
                                 );
                                 return;
                               }
 
-                              pvm.addPermission(
-                                PermissionModel(
-                                  id: '4', 
-                                  name: 'Permission', 
-                                  description: reasonController.text, 
-                                  category: vm.selectedCategory ?? 'No select', 
-                                  requestDate: startDate.toString(), 
-                                  status: 'Pending', 
-                                  requestTime: time?.toFormattedTime?? 'No set', 
-                                  shift: vm.selectedShift?? "No Shift", 
-                                  createdAt: DateTime.now().toString(), 
-                                  updatedAt: DateTime.now().toString()
-                                )
-                              );
+                              if (reasonController.text.isEmpty) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('Please provide a reason'),
+                                  ),
+                                );
+                                return;
+                              }
+
+                              pvm.addPermission(PermissionModel(
+                                  id: '4',
+                                  name: 'Permission',
+                                  description: reasonController.text,
+                                  category: vm.selectedCategory ?? 'No select',
+                                  requestDate: startDate.toString(),
+                                  status: 'Pending',
+                                  requestTime:
+                                      time?.toFormattedTime ?? 'No set',
+                                  shift: vm.selectedShift ?? "No Shift",
+                                  createdAt: DateTime.now().toString(),
+                                  updatedAt: DateTime.now().toString()));
                               vm.updateMenuOpen(false);
                               vm.updateCategory('');
                               vm.updateShift('');
@@ -300,7 +305,8 @@ class _PermissionRequestBottomsheetState
                             ),
                           ),
                         ),
-                        SizedBox(height: MediaQuery.of(context).viewInsets.bottom),
+                        SizedBox(
+                            height: MediaQuery.of(context).viewInsets.bottom),
                       ],
                     ),
                   ),

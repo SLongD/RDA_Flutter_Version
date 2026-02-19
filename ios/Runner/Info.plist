@@ -62,5 +62,15 @@
 		<string>remote-notification</string>
 	</array>
 
+	<key>NSCameraUsageDescription</key>
+	<string>This app needs camera access to take profile photo</string>
+
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>This app needs gallery access to select profile photo</string>
+
+	<key>NSDocumentsFolderUsageDescription</key>
+	<string>Need access to read Excel files</string>
+
+
 </dict>
 </plist>

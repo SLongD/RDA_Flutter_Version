@@ -11,6 +11,7 @@ import 'package:flutter_start/Widget/field_label.dart';
 import 'package:flutter_start/Widget/text_field_label.dart';
 import 'package:flutter_start/Widget/time_pick_label.dart';
 import 'package:flutter_start/extensions/date_time_extension.dart';
+import 'package:lucide_icons/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
 class PermissionDetail extends StatefulWidget {
@@ -243,8 +244,15 @@ class _PermissionDetail extends State<PermissionDetail> {
                               Row(
                                 children: [
                                   CategoryLabel(
-                                    label: 'Category',
-                                    icon: Icons.schedule,
+                                    label: "Category",
+                                    items: vm.categories,
+                                    selectedValue: vm.selectedCategory,
+                                    onSelected: (value){
+                                      setState(() {
+                                        vm.updateCategory(value);
+                                      });
+                                    },
+                                    icon: LucideIcons.calendar,
                                     isNoIcon: true,
                                   ),
                                 ],

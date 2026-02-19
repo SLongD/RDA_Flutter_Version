@@ -1,4 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:lucide_icons/lucide_icons.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 class Profile extends StatefulWidget {
@@ -9,13 +13,12 @@ class Profile extends StatefulWidget {
 }
 
 class _Profile extends State<Profile> {
-  
   bool isOpen = false;
   bool isOpen1 = false;
   bool isSelected = false;
   bool _notificationEnabled = false;
   @override
-  void initState(){
+  void initState() {
     super.initState();
     _checkNotificationPermission();
   }
@@ -33,7 +36,7 @@ class _Profile extends State<Profile> {
     if (value) {
       // Request permission
       final status = await Permission.notification.request();
-      
+
       if (status.isGranted) {
         setState(() {
           _notificationEnabled = true;
@@ -50,6 +53,52 @@ class _Profile extends State<Profile> {
       // Can't programmatically disable, show dialog to open settings
       _showSettingsDialog();
     }
+  }
+
+  File? _image;
+  final ImagePicker _picker = ImagePicker();
+
+  Future<void> _pickImage(ImageSource source) async {
+    final XFile? pickedFile = await _picker.pickImage(
+      source: source,
+      imageQuality: 70, // compress image
+    );
+
+    if (pickedFile != null) {
+      setState(() {
+        _image = File(pickedFile.path);
+      });
+    }
+  }
+
+  void _showImageSourceDialog() {
+    showModalBottomSheet(
+      context: context,
+      builder: (_) {
+        return SafeArea(
+          child: Wrap(
+            children: [
+              ListTile(
+                leading: Icon(Icons.camera_alt),
+                title: Text("Take Photo"),
+                onTap: () {
+                  Navigator.pop(context);
+                  _pickImage(ImageSource.camera);
+                },
+              ),
+              ListTile(
+                leading: Icon(Icons.photo),
+                title: Text("Choose from Gallery"),
+                onTap: () {
+                  Navigator.pop(context);
+                  _pickImage(ImageSource.gallery);
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 
   // Show dialog to guide user to settings
@@ -80,9 +129,9 @@ class _Profile extends State<Profile> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(  
+    return Scaffold(
       backgroundColor: Colors.grey.shade100,
-      body: CustomScrollView(  
+      body: CustomScrollView(
         slivers: [
           // SliverAppBar(
           //   floating: true,
@@ -90,7 +139,7 @@ class _Profile extends State<Profile> {
           //   backgroundColor: Colors.grey.shade100,
           //   surfaceTintColor: Colors.transparent,
           // ),
-          
+
           // Body content as SliverList
           SliverPadding(
             padding: EdgeInsets.all(16),
@@ -98,28 +147,52 @@ class _Profile extends State<Profile> {
               delegate: SliverChildListDelegate([
                 SizedBox(height: MediaQuery.of(context).padding.top),
                 //Title App Bar
-                const Text("Profile",style: TextStyle(
+                const Text(
+                  "Profile",
+                  style: TextStyle(
                     color: Colors.black,
                     fontWeight: FontWeight.bold,
                     fontSize: 26,
                   ),
                 ),
 
-                SizedBox(height:20),
+                SizedBox(height: 20),
                 // Profile Card
                 Container(
                   padding: EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(10)
-                  ),
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(10)),
                   child: Column(
                     children: [
                       Row(
                         children: [
-                          CircleAvatar(
-                            radius: 30,
-                            backgroundImage: AssetImage('assets/luffy_gear5.png'),
+                          Stack(
+                            children: [
+                              CircleAvatar(
+                                radius: 30,
+                                backgroundImage: _image != null
+                                    ? FileImage(_image!)
+                                    : AssetImage('assets/luffy_gear5.png')
+                                        as ImageProvider,
+                              ),
+                              Positioned(
+                                  bottom: -15,
+                                  right: -10,
+                                  child: IconButton(
+                                    onPressed: () {
+                                      _showImageSourceDialog();
+                                    },
+                                    icon: Icon(LucideIcons.camera, size: 20),
+                                    padding: EdgeInsets.all(4),
+                                    constraints: const BoxConstraints(),
+                                    visualDensity: VisualDensity.standard,
+                                    style: ButtonStyle(
+                                      backgroundColor:
+                                          WidgetStateProperty.all(Colors.white),
+                                    ),
+                                  ))
+                            ],
                           ),
                           SizedBox(width: 10),
                           Expanded(
@@ -129,20 +202,22 @@ class _Profile extends State<Profile> {
                                 Row(
                                   children: [
                                     Expanded(
-                                      child: Text("Eang Kimlong",
+                                      child: Text(
+                                        "Eang Kimlong",
                                         style: TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 16
-                                        ),
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 16),
                                       ),
                                     ),
                                     Container(
-                                      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                      padding: EdgeInsets.symmetric(
+                                          horizontal: 10, vertical: 5),
                                       decoration: BoxDecoration(
                                         borderRadius: BorderRadius.circular(5),
                                         color: Colors.lightBlue.shade100,
                                       ),
-                                      child: Text("Student",
+                                      child: Text(
+                                        "Student",
                                         style: TextStyle(
                                           color: Colors.lightBlue,
                                           fontSize: 12,
@@ -151,11 +226,10 @@ class _Profile extends State<Profile> {
                                     )
                                   ],
                                 ),
-                                Text("ean004@gmail.com",
+                                Text(
+                                  "ean004@gmail.com",
                                   style: TextStyle(
-                                    fontSize: 12,
-                                    color: Colors.grey
-                                  ),
+                                      fontSize: 12, color: Colors.grey),
                                 )
                               ],
                             ),
@@ -169,14 +243,15 @@ class _Profile extends State<Profile> {
                           color: const Color.fromARGB(15, 3, 168, 244),
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(
-                            color: Colors.lightBlue,   
+                            color: Colors.lightBlue,
                             width: 1,
                           ),
                         ),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Icon(Icons.warning,
+                            Icon(
+                              Icons.warning,
                               color: Colors.yellow,
                             ),
                             SizedBox(width: 12),
@@ -196,17 +271,17 @@ class _Profile extends State<Profile> {
                   ),
                 ),
                 SizedBox(height: 25),
-                
+
                 // Settings Section
-                Text("Settings",
+                Text(
+                  "Settings",
                   style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black
-                  ),
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black),
                 ),
                 SizedBox(height: 10),
-                
+
                 // Push Notification
                 Container(
                   decoration: BoxDecoration(
@@ -215,17 +290,13 @@ class _Profile extends State<Profile> {
                   ),
                   child: ListTile(
                     leading: Icon(Icons.notifications_active),
-                    title: Text("Push Notification",
-                      style: TextStyle(
-                        fontSize: 16,
-                        color: Colors.black
-                      ),
+                    title: Text(
+                      "Push Notification",
+                      style: TextStyle(fontSize: 16, color: Colors.black),
                     ),
-                    subtitle: Text("Allow Permission to get more information",
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey
-                      ),
+                    subtitle: Text(
+                      "Allow Permission to get more information",
+                      style: TextStyle(fontSize: 12, color: Colors.grey),
                     ),
                     trailing: Switch(
                       value: _notificationEnabled,
@@ -235,7 +306,7 @@ class _Profile extends State<Profile> {
                   ),
                 ),
                 SizedBox(height: 10),
-                
+
                 // Language
                 Container(
                   decoration: BoxDecoration(
@@ -247,23 +318,19 @@ class _Profile extends State<Profile> {
                     onTap: () {
                       _showSimpleBottomSheet(context);
                     },
-                    title: Text("Language",
-                      style: TextStyle(
-                        fontSize: 16,
-                        color: Colors.black
-                      ),
+                    title: Text(
+                      "Language",
+                      style: TextStyle(fontSize: 16, color: Colors.black),
                     ),
-                    subtitle: Text("Choose Your Languages",
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey
-                      ),
+                    subtitle: Text(
+                      "Choose Your Languages",
+                      style: TextStyle(fontSize: 12, color: Colors.grey),
                     ),
                     trailing: Icon(Icons.arrow_forward_ios, size: 16),
                   ),
                 ),
                 SizedBox(height: 10),
-                
+
                 // Change Password
                 Container(
                   decoration: BoxDecoration(
@@ -272,33 +339,29 @@ class _Profile extends State<Profile> {
                   ),
                   child: ListTile(
                     leading: Icon(Icons.key_rounded),
-                    title: Text("Change Password",
-                      style: TextStyle(
-                        fontSize: 16,
-                        color: Colors.black
-                      ),
+                    title: Text(
+                      "Change Password",
+                      style: TextStyle(fontSize: 16, color: Colors.black),
                     ),
-                    subtitle: Text("You can change your current password",
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey
-                      ),
+                    subtitle: Text(
+                      "You can change your current password",
+                      style: TextStyle(fontSize: 12, color: Colors.grey),
                     ),
                     trailing: Icon(Icons.arrow_forward_ios, size: 16),
                   ),
                 ),
                 SizedBox(height: 20),
-                
+
                 // Policies Section
-                Text("Policies",
+                Text(
+                  "Policies",
                   style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black
-                  ),
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black),
                 ),
                 SizedBox(height: 10),
-                
+
                 // Expansion Tile 1
                 Container(
                   decoration: BoxDecoration(
@@ -335,17 +398,19 @@ class _Profile extends State<Profile> {
                           child: Container(
                             padding: EdgeInsets.all(16),
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(15),
-                              border: Border.all(
-                                color: Colors.grey,
-                                width: 1,
-                              )
-                            ),
+                                borderRadius: BorderRadius.circular(15),
+                                border: Border.all(
+                                  color: Colors.grey,
+                                  width: 1,
+                                )),
                             child: Column(
                               children: [
-                                _buildRuleRow("Week day: The extra class research 06:20PM - 8:30AM"),
-                                _buildRuleRow("Week day: The extra class research 06:20PM - 8:30AM"),
-                                _buildRuleRow("Week day: The extra class research 06:20PM - 8:30AM"),
+                                _buildRuleRow(
+                                    "Week day: The extra class research 06:20PM - 8:30AM"),
+                                _buildRuleRow(
+                                    "Week day: The extra class research 06:20PM - 8:30AM"),
+                                _buildRuleRow(
+                                    "Week day: The extra class research 06:20PM - 8:30AM"),
                               ],
                             ),
                           ),
@@ -355,7 +420,7 @@ class _Profile extends State<Profile> {
                   ),
                 ),
                 SizedBox(height: 10),
-                
+
                 // Expansion Tile 2
                 Container(
                   decoration: BoxDecoration(
@@ -364,7 +429,7 @@ class _Profile extends State<Profile> {
                   ),
                   child: Theme(
                     data: Theme.of(context).copyWith(
-                      dividerColor: Colors.transparent, 
+                      dividerColor: Colors.transparent,
                     ),
                     child: ExpansionTile(
                       leading: Icon(Icons.arrow_circle_right_rounded),
@@ -392,17 +457,19 @@ class _Profile extends State<Profile> {
                           child: Container(
                             padding: EdgeInsets.all(16),
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(15),
-                              border: Border.all(
-                                color: Colors.grey,
-                                width: 1,
-                              )
-                            ),
+                                borderRadius: BorderRadius.circular(15),
+                                border: Border.all(
+                                  color: Colors.grey,
+                                  width: 1,
+                                )),
                             child: Column(
                               children: [
-                                _buildRuleRow("Week day: The extra class research 06:20PM - 8:30AM"),
-                                _buildRuleRow("Week day: The extra class research 06:20PM - 8:30AM"),
-                                _buildRuleRow("Week day: The extra class research 06:20PM - 8:30AM"),
+                                _buildRuleRow(
+                                    "Week day: The extra class research 06:20PM - 8:30AM"),
+                                _buildRuleRow(
+                                    "Week day: The extra class research 06:20PM - 8:30AM"),
+                                _buildRuleRow(
+                                    "Week day: The extra class research 06:20PM - 8:30AM"),
                               ],
                             ),
                           ),
@@ -412,10 +479,10 @@ class _Profile extends State<Profile> {
                   ),
                 ),
                 SizedBox(height: 20),
-                
+
                 // Sign Out Button
                 ElevatedButton(
-                  onPressed: (){},
+                  onPressed: () {},
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.red,
                     minimumSize: Size(double.infinity, 50),
@@ -426,12 +493,14 @@ class _Profile extends State<Profile> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.logout_sharp, 
+                      Icon(
+                        Icons.logout_sharp,
                         size: 16,
                         color: Colors.white,
                       ),
                       SizedBox(width: 15),
-                      Text("Sign Out",
+                      Text(
+                        "Sign Out",
                         style: TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.bold,
@@ -458,13 +527,10 @@ class _Profile extends State<Profile> {
           Icon(Icons.lock_clock, color: Colors.lightBlue, size: 20),
           SizedBox(width: 10),
           Expanded(
-            child: Text(text,
-              style: TextStyle(
-                fontSize: 10,
-                color: Colors.grey
-              ),
-            )
-          ),
+              child: Text(
+            text,
+            style: TextStyle(fontSize: 10, color: Colors.grey),
+          )),
         ],
       ),
     );
@@ -490,23 +556,29 @@ void _showSimpleBottomSheet(BuildContext context) {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text("Select Language", 
-                    style: TextStyle(fontSize: 16, color: Colors.black), 
-                  ), 
-                  SizedBox(height: 10), 
-                  Text("Please Select a display language", 
-                    style: TextStyle(fontSize: 14, color: Colors.grey), 
+                  Text(
+                    "Select Language",
+                    style: TextStyle(fontSize: 16, color: Colors.black),
+                  ),
+                  SizedBox(height: 10),
+                  Text(
+                    "Please Select a display language",
+                    style: TextStyle(fontSize: 14, color: Colors.grey),
                   ),
                   SizedBox(height: 20),
-                  _buildLanguageTile(context, "Khmer", "assets/download.png", selectedLanguage, (lang) {
+                  _buildLanguageTile(
+                      context, "Khmer", "assets/download.png", selectedLanguage,
+                      (lang) {
                     setState(() => selectedLanguage = lang);
                   }),
                   SizedBox(height: 10),
-                  _buildLanguageTile(context, "English", "assets/englang_flage.jpg", selectedLanguage, (lang) {
+                  _buildLanguageTile(context, "English",
+                      "assets/englang_flage.jpg", selectedLanguage, (lang) {
                     setState(() => selectedLanguage = lang);
                   }),
                   SizedBox(height: 10),
-                  _buildLanguageTile(context, "Korean", "assets/korean_flage.jpg", selectedLanguage, (lang) {
+                  _buildLanguageTile(context, "Korean",
+                      "assets/korean_flage.jpg", selectedLanguage, (lang) {
                     setState(() => selectedLanguage = lang);
                   }),
                 ],
@@ -519,7 +591,8 @@ void _showSimpleBottomSheet(BuildContext context) {
   );
 }
 
-Widget _buildLanguageTile(BuildContext context, String language, String imagePath, String selectedLanguage, Function(String) onTap) {
+Widget _buildLanguageTile(BuildContext context, String language,
+    String imagePath, String selectedLanguage, Function(String) onTap) {
   return GestureDetector(
     onTap: () => onTap(language),
     child: Container(
