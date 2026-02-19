@@ -1,0 +1,547 @@
+import 'package:flutter/material.dart';
+import 'package:permission_handler/permission_handler.dart';
+
+class Profile extends StatefulWidget {
+  const Profile({super.key});
+
+  @override
+  State<Profile> createState() => _Profile();
+}
+
+class _Profile extends State<Profile> {
+  
+  bool isOpen = false;
+  bool isOpen1 = false;
+  bool isSelected = false;
+  bool _notificationEnabled = false;
+  @override
+  void initState(){
+    super.initState();
+    _checkNotificationPermission();
+  }
+
+  // Check current notification permission status
+  Future<void> _checkNotificationPermission() async {
+    final status = await Permission.notification.status;
+    setState(() {
+      _notificationEnabled = status.isGranted;
+    });
+  }
+
+  // Request notification permission
+  Future<void> _toggleNotification(bool value) async {
+    if (value) {
+      // Request permission
+      final status = await Permission.notification.request();
+      
+      if (status.isGranted) {
+        setState(() {
+          _notificationEnabled = true;
+        });
+      } else if (status.isPermanentlyDenied) {
+        // Show dialog to open app settings
+        _showSettingsDialog();
+      } else {
+        setState(() {
+          _notificationEnabled = false;
+        });
+      }
+    } else {
+      // Can't programmatically disable, show dialog to open settings
+      _showSettingsDialog();
+    }
+  }
+
+  // Show dialog to guide user to settings
+  void _showSettingsDialog() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Notification Permission'),
+        content: const Text(
+          'Please enable notification permission in Settings to receive updates.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context);
+              openAppSettings(); // Opens device settings
+            },
+            child: const Text('Open Settings'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(  
+      backgroundColor: Colors.grey.shade100,
+      body: CustomScrollView(  
+        slivers: [
+          // SliverAppBar(
+          //   floating: true,
+          //   pinned: true,
+          //   backgroundColor: Colors.grey.shade100,
+          //   surfaceTintColor: Colors.transparent,
+          // ),
+          
+          // Body content as SliverList
+          SliverPadding(
+            padding: EdgeInsets.all(16),
+            sliver: SliverList(
+              delegate: SliverChildListDelegate([
+                SizedBox(height: MediaQuery.of(context).padding.top),
+                //Title App Bar
+                const Text("Profile",style: TextStyle(
+                    color: Colors.black,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 26,
+                  ),
+                ),
+
+                SizedBox(height:20),
+                // Profile Card
+                Container(
+                  padding: EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(10)
+                  ),
+                  child: Column(
+                    children: [
+                      Row(
+                        children: [
+                          CircleAvatar(
+                            radius: 30,
+                            backgroundImage: AssetImage('assets/luffy_gear5.png'),
+                          ),
+                          SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text("Eang Kimlong",
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 16
+                                        ),
+                                      ),
+                                    ),
+                                    Container(
+                                      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(5),
+                                        color: Colors.lightBlue.shade100,
+                                      ),
+                                      child: Text("Student",
+                                        style: TextStyle(
+                                          color: Colors.lightBlue,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    )
+                                  ],
+                                ),
+                                Text("ean004@gmail.com",
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: Colors.grey
+                                  ),
+                                )
+                              ],
+                            ),
+                          )
+                        ],
+                      ),
+                      SizedBox(height: 20),
+                      Container(
+                        padding: EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: const Color.fromARGB(15, 3, 168, 244),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: Colors.lightBlue,   
+                            width: 1,
+                          ),
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(Icons.warning,
+                              color: Colors.yellow,
+                            ),
+                            SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                "Student profile information is managed by school administration. Contact your school office for any updates needed.",
+                                style: TextStyle(
+                                  color: Colors.lightBlue,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(height: 25),
+                
+                // Settings Section
+                Text("Settings",
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black
+                  ),
+                ),
+                SizedBox(height: 10),
+                
+                // Push Notification
+                Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: ListTile(
+                    leading: Icon(Icons.notifications_active),
+                    title: Text("Push Notification",
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: Colors.black
+                      ),
+                    ),
+                    subtitle: Text("Allow Permission to get more information",
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey
+                      ),
+                    ),
+                    trailing: Switch(
+                      value: _notificationEnabled,
+                      onChanged: _toggleNotification,
+                      activeColor: Colors.blue,
+                    ),
+                  ),
+                ),
+                SizedBox(height: 10),
+                
+                // Language
+                Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: ListTile(
+                    leading: Icon(Icons.language),
+                    onTap: () {
+                      _showSimpleBottomSheet(context);
+                    },
+                    title: Text("Language",
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: Colors.black
+                      ),
+                    ),
+                    subtitle: Text("Choose Your Languages",
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey
+                      ),
+                    ),
+                    trailing: Icon(Icons.arrow_forward_ios, size: 16),
+                  ),
+                ),
+                SizedBox(height: 10),
+                
+                // Change Password
+                Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: ListTile(
+                    leading: Icon(Icons.key_rounded),
+                    title: Text("Change Password",
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: Colors.black
+                      ),
+                    ),
+                    subtitle: Text("You can change your current password",
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey
+                      ),
+                    ),
+                    trailing: Icon(Icons.arrow_forward_ios, size: 16),
+                  ),
+                ),
+                SizedBox(height: 20),
+                
+                // Policies Section
+                Text("Policies",
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black
+                  ),
+                ),
+                SizedBox(height: 10),
+                
+                // Expansion Tile 1
+                Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Theme(
+                    data: Theme.of(context).copyWith(
+                      dividerColor: Colors.transparent,
+                    ),
+                    child: ExpansionTile(
+                      leading: Icon(Icons.arrow_circle_right_rounded),
+                      onExpansionChanged: (value) {
+                        setState(() {
+                          isOpen = value;
+                        });
+                      },
+                      title: Text(
+                        "Check-In/Out Rules",
+                        style: TextStyle(fontSize: 16, color: Colors.black),
+                      ),
+                      subtitle: Text(
+                        "Attendance Information",
+                        style: TextStyle(fontSize: 12, color: Colors.grey),
+                      ),
+                      trailing: AnimatedRotation(
+                        turns: isOpen ? 0.5 : 0,
+                        duration: Duration(milliseconds: 200),
+                        child: Icon(Icons.keyboard_arrow_down),
+                      ),
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Container(
+                            padding: EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(15),
+                              border: Border.all(
+                                color: Colors.grey,
+                                width: 1,
+                              )
+                            ),
+                            child: Column(
+                              children: [
+                                _buildRuleRow("Week day: The extra class research 06:20PM - 8:30AM"),
+                                _buildRuleRow("Week day: The extra class research 06:20PM - 8:30AM"),
+                                _buildRuleRow("Week day: The extra class research 06:20PM - 8:30AM"),
+                              ],
+                            ),
+                          ),
+                        )
+                      ],
+                    ),
+                  ),
+                ),
+                SizedBox(height: 10),
+                
+                // Expansion Tile 2
+                Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Theme(
+                    data: Theme.of(context).copyWith(
+                      dividerColor: Colors.transparent, 
+                    ),
+                    child: ExpansionTile(
+                      leading: Icon(Icons.arrow_circle_right_rounded),
+                      onExpansionChanged: (value) {
+                        setState(() {
+                          isOpen1 = value;
+                        });
+                      },
+                      title: Text(
+                        "Check-In/Out Rules",
+                        style: TextStyle(fontSize: 16, color: Colors.black),
+                      ),
+                      subtitle: Text(
+                        "Attendance Information",
+                        style: TextStyle(fontSize: 12, color: Colors.grey),
+                      ),
+                      trailing: AnimatedRotation(
+                        turns: isOpen1 ? 0.5 : 0,
+                        duration: Duration(milliseconds: 200),
+                        child: Icon(Icons.keyboard_arrow_down),
+                      ),
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Container(
+                            padding: EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(15),
+                              border: Border.all(
+                                color: Colors.grey,
+                                width: 1,
+                              )
+                            ),
+                            child: Column(
+                              children: [
+                                _buildRuleRow("Week day: The extra class research 06:20PM - 8:30AM"),
+                                _buildRuleRow("Week day: The extra class research 06:20PM - 8:30AM"),
+                                _buildRuleRow("Week day: The extra class research 06:20PM - 8:30AM"),
+                              ],
+                            ),
+                          ),
+                        )
+                      ],
+                    ),
+                  ),
+                ),
+                SizedBox(height: 20),
+                
+                // Sign Out Button
+                ElevatedButton(
+                  onPressed: (){},
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.red,
+                    minimumSize: Size(double.infinity, 50),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.logout_sharp, 
+                        size: 16,
+                        color: Colors.white,
+                      ),
+                      SizedBox(width: 15),
+                      Text("Sign Out",
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      )
+                    ],
+                  ),
+                ),
+                SizedBox(height: 20), // Bottom padding
+              ]),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRuleRow(String text) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        children: [
+          Icon(Icons.lock_clock, color: Colors.lightBlue, size: 20),
+          SizedBox(width: 10),
+          Expanded(
+            child: Text(text,
+              style: TextStyle(
+                fontSize: 10,
+                color: Colors.grey
+              ),
+            )
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+void _showSimpleBottomSheet(BuildContext context) {
+  showModalBottomSheet(
+    context: context,
+    showDragHandle: true,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(25.0)),
+    ),
+    builder: (BuildContext context) {
+      String selectedLanguage = "";
+
+      return StatefulBuilder(
+        builder: (context, setState) {
+          return SizedBox(
+            height: 450,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text("Select Language", 
+                    style: TextStyle(fontSize: 16, color: Colors.black), 
+                  ), 
+                  SizedBox(height: 10), 
+                  Text("Please Select a display language", 
+                    style: TextStyle(fontSize: 14, color: Colors.grey), 
+                  ),
+                  SizedBox(height: 20),
+                  _buildLanguageTile(context, "Khmer", "assets/download.png", selectedLanguage, (lang) {
+                    setState(() => selectedLanguage = lang);
+                  }),
+                  SizedBox(height: 10),
+                  _buildLanguageTile(context, "English", "assets/englang_flage.jpg", selectedLanguage, (lang) {
+                    setState(() => selectedLanguage = lang);
+                  }),
+                  SizedBox(height: 10),
+                  _buildLanguageTile(context, "Korean", "assets/korean_flage.jpg", selectedLanguage, (lang) {
+                    setState(() => selectedLanguage = lang);
+                  }),
+                ],
+              ),
+            ),
+          );
+        },
+      );
+    },
+  );
+}
+
+Widget _buildLanguageTile(BuildContext context, String language, String imagePath, String selectedLanguage, Function(String) onTap) {
+  return GestureDetector(
+    onTap: () => onTap(language),
+    child: Container(
+      padding: EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        color: selectedLanguage == language
+            ? Colors.blue.withValues(alpha: 0.2)
+            : Colors.grey.withValues(alpha: 0.1),
+      ),
+      child: Row(
+        children: [
+          Image.asset(
+            imagePath,
+            width: 80,
+            height: 30,
+            fit: BoxFit.cover,
+          ),
+          SizedBox(width: 12),
+          Text(language, style: TextStyle(fontSize: 18)),
+        ],
+      ),
+    ),
+  );
+}
