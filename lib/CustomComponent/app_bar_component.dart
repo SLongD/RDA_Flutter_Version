@@ -1,5 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_start/Notification/notification_view.dart';
+import 'package:flutter_start/ViewModel/auth_viewModel.dart';
 import 'package:flutter_start/ViewModel/notification_view_model.dart';
 import 'package:flutter_start/calenda.dart';
 import 'package:provider/provider.dart';
@@ -26,6 +29,7 @@ class AppBarComponent extends StatelessWidget {
     final weekDates = getCurrentWeekDates();
     final today = DateTime.now();
     final notivm = context.watch<NotificationViewModel>();
+    final currentUserVM = context.watch<AuthViewmodel>();
 
     return Container(
       color: Colors.grey.shade200,
@@ -39,16 +43,16 @@ class AppBarComponent extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: Row(
                 children: [
-                  const CircleAvatar(
-                    radius: 25,
-                    backgroundImage: AssetImage('assets/luffy_gear5.png'),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(30),
+                    child: _buildProfileImage(currentUserVM.currentUser?.image),
                   ),
                   const SizedBox(width: 12),
-                  const Column(
+                  Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Monkey D. Luffy',
+                        "${currentUserVM.currentUser?.firstName?? "NO name"} ${currentUserVM.currentUser?.lastName?? "NO name"}",
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
@@ -56,7 +60,7 @@ class AppBarComponent extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        'Trainee',
+                        currentUserVM.currentUser?.role?? "Student",
                         style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.bold,
@@ -136,5 +140,23 @@ class AppBarComponent extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Widget _buildProfileImage(String? imagePath) {
+    final fallback =
+        "https://i.pinimg.com/736x/3d/71/4f/3d714ff27bc67039cfc70c4b28cac922.jpg";
+
+    if (imagePath == null || imagePath.isEmpty || imagePath == 'null') {
+      return Image.network(fallback, width: 60, height: 60, fit: BoxFit.cover);
+    }
+
+    if (imagePath.startsWith('http')) {
+      // Network image
+      return Image.network(imagePath, width: 60, height: 60, fit: BoxFit.cover);
+    }
+
+    // Local file from image picker
+    return Image.file(File(imagePath),
+        width: 60, height: 60, fit: BoxFit.cover);
   }
 }

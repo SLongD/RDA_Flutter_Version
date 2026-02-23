@@ -1,9 +1,14 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_start/Login/forgot_password.dart';
+import 'package:flutter_start/Login/login_form.dart';
+import 'package:flutter_start/ViewModel/auth_viewModel.dart';
+import 'package:flutter_start/service/Auth/login_service.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:provider/provider.dart';
 
 class Profile extends StatefulWidget {
   const Profile({super.key});
@@ -17,10 +22,23 @@ class _Profile extends State<Profile> {
   bool isOpen1 = false;
   bool isSelected = false;
   bool _notificationEnabled = false;
+  final authVM = AuthViewmodel();
   @override
   void initState() {
     super.initState();
     _checkNotificationPermission();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+    await context.read<AuthViewmodel>().loadCurrentUser();
+    // ✅ Load saved image from currentUser after loading
+    final savedImage = context.read<AuthViewmodel>().currentUser?.image;
+    if (savedImage != null && savedImage.isNotEmpty && !savedImage.startsWith('http')) {
+      setState(() {
+        _image = File(savedImage);
+      });
+    }
+    });
+    
   }
 
   // Check current notification permission status
@@ -65,9 +83,11 @@ class _Profile extends State<Profile> {
     );
 
     if (pickedFile != null) {
+      final file = File(pickedFile.path);
       setState(() {
         _image = File(pickedFile.path);
       });
+      await authVM.updateProfileImage(file.path);
     }
   }
 
@@ -127,395 +147,625 @@ class _Profile extends State<Profile> {
     );
   }
 
+  final LoginService _loginService = LoginService();
+
+  void _handleLogout() async {
+    await _loginService.logout();
+    if (!mounted) return;
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (context) => const LoginForm()),
+      (route) => false,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.grey.shade100,
-      body: CustomScrollView(
-        slivers: [
-          // SliverAppBar(
-          //   floating: true,
-          //   pinned: true,
-          //   backgroundColor: Colors.grey.shade100,
-          //   surfaceTintColor: Colors.transparent,
-          // ),
-
-          // Body content as SliverList
-          SliverPadding(
-            padding: EdgeInsets.all(16),
-            sliver: SliverList(
-              delegate: SliverChildListDelegate([
-                SizedBox(height: MediaQuery.of(context).padding.top),
-                //Title App Bar
-                const Text(
-                  "Profile",
-                  style: TextStyle(
-                    color: Colors.black,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 26,
+      body: SafeArea(
+        top: true,
+        child:CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
+              sliver: SliverList(
+                delegate: SliverChildListDelegate([
+                  const Text(
+                    "Profile",
+                    style: TextStyle(
+                      color: Colors.black,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 26,
+                    ),
                   ),
-                ),
 
-                SizedBox(height: 20),
-                // Profile Card
-                Container(
-                  padding: EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(10)),
-                  child: Column(
-                    children: [
-                      Row(
-                        children: [
-                          Stack(
-                            children: [
-                              CircleAvatar(
-                                radius: 30,
-                                backgroundImage: _image != null
-                                    ? FileImage(_image!)
-                                    : AssetImage('assets/luffy_gear5.png')
-                                        as ImageProvider,
-                              ),
-                              Positioned(
-                                  bottom: -15,
-                                  right: -10,
-                                  child: IconButton(
-                                    onPressed: () {
-                                      _showImageSourceDialog();
-                                    },
-                                    icon: Icon(LucideIcons.camera, size: 20),
-                                    padding: EdgeInsets.all(4),
-                                    constraints: const BoxConstraints(),
-                                    visualDensity: VisualDensity.standard,
-                                    style: ButtonStyle(
-                                      backgroundColor:
-                                          WidgetStateProperty.all(Colors.white),
-                                    ),
-                                  ))
-                            ],
-                          ),
-                          SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                  SizedBox(height: 20),
+                  // Profile Card
+                  Container(
+                    padding: EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(10)),
+                    child: Column(
+                      children: [
+                        Row(
+                          children: [
+                            Stack(
                               children: [
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: Text(
-                                        "Eang Kimlong",
-                                        style: TextStyle(
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 16),
+                                CircleAvatar(
+                                  radius: 30,
+                                  backgroundImage: _image != null
+                                      ? FileImage(_image!)
+                                      : (authVM.currentUser?.image != null && 
+                                        !authVM.currentUser!.image!.startsWith('http'))
+                                          ? FileImage(File(authVM.currentUser!.image!))  // saved local path
+                                          : NetworkImage(
+                                              authVM.currentUser?.image ?? 
+                                              "https://i.pinimg.com/736x/3d/71/4f/3d714ff27bc67039cfc70c4b28cac922.jpg"
+                                            ) as ImageProvider,
+                                ),
+                                Positioned(
+                                    bottom: -15,
+                                    right: -10,
+                                    child: IconButton(
+                                      onPressed: () {
+                                        _showImageSourceDialog();
+                                      },
+                                      icon: Icon(LucideIcons.camera, size: 20),
+                                      padding: EdgeInsets.all(4),
+                                      constraints: const BoxConstraints(),
+                                      visualDensity: VisualDensity.standard,
+                                      style: ButtonStyle(
+                                        backgroundColor:
+                                            WidgetStateProperty.all(Colors.white),
                                       ),
-                                    ),
-                                    Container(
-                                      padding: EdgeInsets.symmetric(
-                                          horizontal: 10, vertical: 5),
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(5),
-                                        color: Colors.lightBlue.shade100,
-                                      ),
-                                      child: Text(
-                                        "Student",
-                                        style: TextStyle(
-                                          color: Colors.lightBlue,
-                                          fontSize: 12,
+                                    ))
+                              ],
+                            ),
+                            SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          "${authVM.currentUser?.firstName?? " "} ${authVM.currentUser?.lastName?? " "}",
+                                          style: TextStyle(
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: 16),
                                         ),
                                       ),
-                                    )
-                                  ],
-                                ),
-                                Text(
-                                  "ean004@gmail.com",
+                                      Container(
+                                        padding: EdgeInsets.symmetric(
+                                            horizontal: 10, vertical: 5),
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(5),
+                                          color: Colors.lightBlue.shade100,
+                                        ),
+                                        child: Text(
+                                          authVM.currentUser?.role?? "Student",
+                                          style: TextStyle(
+                                            color: Colors.lightBlue,
+                                            fontSize: 12,
+                                          ),
+                                        ),
+                                      )
+                                    ],
+                                  ),
+                                  Text(
+                                    authVM.currentUser?.email?? "No Email",
+                                    style: TextStyle(
+                                        fontSize: 12, color: Colors.grey),
+                                  )
+                                ],
+                              ),
+                            )
+                          ],
+                        ),
+                        SizedBox(height: 20),
+                        Container(
+                          padding: EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: const Color.fromARGB(15, 3, 168, 244),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: Colors.lightBlue,
+                              width: 1,
+                            ),
+                          ),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Icon(
+                                Icons.warning,
+                                color: Colors.yellow,
+                              ),
+                              SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  "Student profile information is managed by school administration. Contact your school office for any updates needed.",
                                   style: TextStyle(
-                                      fontSize: 12, color: Colors.grey),
-                                )
-                              ],
+                                    color: Colors.lightBlue,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: 25),
+
+                  // Settings Section
+                  Text(
+                    "Settings",
+                    style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black),
+                  ),
+                  SizedBox(height: 10),
+
+                  // Push Notification
+                  Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: ListTile(
+                      leading: Icon(Icons.notifications_active),
+                      title: Text(
+                        "Push Notification",
+                        style: TextStyle(fontSize: 16, color: Colors.black),
+                      ),
+                      subtitle: Text(
+                        "Allow Permission to get more information",
+                        style: TextStyle(fontSize: 12, color: Colors.grey),
+                      ),
+                      trailing: Switch(
+                        value: _notificationEnabled,
+                        onChanged: _toggleNotification,
+                        activeColor: Colors.blue,
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: 10),
+
+                  // Language
+                  Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: ListTile(
+                      leading: Icon(Icons.language),
+                      onTap: () {
+                        _showSimpleBottomSheet(context);
+                      },
+                      title: Text(
+                        "Language",
+                        style: TextStyle(fontSize: 16, color: Colors.black),
+                      ),
+                      subtitle: Text(
+                        "Choose Your Languages",
+                        style: TextStyle(fontSize: 12, color: Colors.grey),
+                      ),
+                      trailing: Icon(Icons.arrow_forward_ios, size: 16),
+                    ),
+                  ),
+                  SizedBox(height: 10),
+
+                  // Change Password
+                  GestureDetector(
+                    onTap: (){
+                      Navigator.push(
+                        context, 
+                        MaterialPageRoute(builder: (context) => ForgotPassword())
+                      );
+                    },
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: ListTile(
+                        leading: Icon(Icons.key_rounded),
+                        title: Text(
+                          "Change Password",
+                          style: TextStyle(fontSize: 16, color: Colors.black),
+                        ),
+                        subtitle: Text(
+                          "You can change your current password",
+                          style: TextStyle(fontSize: 12, color: Colors.grey),
+                        ),
+                        trailing: Icon(Icons.arrow_forward_ios, size: 16),
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: 20),
+
+                  // Policies Section
+                  Text(
+                    "Policies",
+                    style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black),
+                  ),
+                  SizedBox(height: 10),
+
+                  // Expansion Tile 1
+                  Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Theme(
+                      data: Theme.of(context).copyWith(
+                        dividerColor: Colors.transparent,
+                      ),
+                      child: ExpansionTile(
+                        leading: Container(
+                          padding: const EdgeInsets.all(10.0),
+                          decoration: BoxDecoration(
+                            color: Colors.lightBlue.withValues(alpha: 0.2),
+                            borderRadius: BorderRadius.circular(12)
+                          ),
+                          child: Icon(LucideIcons.logIn, color: Colors.lightBlue),
+                        ),
+                        onExpansionChanged: (value) {
+                          setState(() {
+                            isOpen = value;
+                          });
+                        },
+                        title: Text(
+                          "Check-In/Out Rules",
+                          style: TextStyle(fontSize: 16, color: Colors.black),
+                        ),
+                        subtitle: Text(
+                          "Attendance Information",
+                          style: TextStyle(fontSize: 12, color: Colors.grey),
+                        ),
+                        trailing: AnimatedRotation(
+                          turns: isOpen ? 0.5 : 0,
+                          duration: Duration(milliseconds: 200),
+                          child: Icon(Icons.keyboard_arrow_down),
+                        ),
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Container(
+                              padding: EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(15),
+                                  border: Border.all(
+                                    color: Colors.grey,
+                                    width: 1,
+                                  )),
+                              child: Column(
+                                children: [
+                                  _buildRuleRow(
+                                      "Week day: The extra class research 06:20PM - 8:30AM"),
+                                  _buildRuleRow(
+                                      "Week day: The extra class research 06:20PM - 8:30AM"),
+                                  _buildRuleRow(
+                                      "Week day: The extra class research 06:20PM - 8:30AM"),
+                                ],
+                              ),
                             ),
                           )
                         ],
                       ),
-                      SizedBox(height: 20),
-                      Container(
-                        padding: EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: const Color.fromARGB(15, 3, 168, 244),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: Colors.lightBlue,
-                            width: 1,
-                          ),
-                        ),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Icon(
-                              Icons.warning,
-                              color: Colors.yellow,
-                            ),
-                            SizedBox(width: 12),
-                            Expanded(
-                              child: Text(
-                                "Student profile information is managed by school administration. Contact your school office for any updates needed.",
-                                style: TextStyle(
-                                  color: Colors.lightBlue,
-                                  fontSize: 14,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
-                ),
-                SizedBox(height: 25),
+                  SizedBox(height: 10),
 
-                // Settings Section
-                Text(
-                  "Settings",
-                  style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black),
-                ),
-                SizedBox(height: 10),
-
-                // Push Notification
-                Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: ListTile(
-                    leading: Icon(Icons.notifications_active),
-                    title: Text(
-                      "Push Notification",
-                      style: TextStyle(fontSize: 16, color: Colors.black),
-                    ),
-                    subtitle: Text(
-                      "Allow Permission to get more information",
-                      style: TextStyle(fontSize: 12, color: Colors.grey),
-                    ),
-                    trailing: Switch(
-                      value: _notificationEnabled,
-                      onChanged: _toggleNotification,
-                      activeColor: Colors.blue,
-                    ),
-                  ),
-                ),
-                SizedBox(height: 10),
-
-                // Language
-                Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: ListTile(
-                    leading: Icon(Icons.language),
-                    onTap: () {
-                      _showSimpleBottomSheet(context);
-                    },
-                    title: Text(
-                      "Language",
-                      style: TextStyle(fontSize: 16, color: Colors.black),
-                    ),
-                    subtitle: Text(
-                      "Choose Your Languages",
-                      style: TextStyle(fontSize: 12, color: Colors.grey),
-                    ),
-                    trailing: Icon(Icons.arrow_forward_ios, size: 16),
-                  ),
-                ),
-                SizedBox(height: 10),
-
-                // Change Password
-                Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: ListTile(
-                    leading: Icon(Icons.key_rounded),
-                    title: Text(
-                      "Change Password",
-                      style: TextStyle(fontSize: 16, color: Colors.black),
-                    ),
-                    subtitle: Text(
-                      "You can change your current password",
-                      style: TextStyle(fontSize: 12, color: Colors.grey),
-                    ),
-                    trailing: Icon(Icons.arrow_forward_ios, size: 16),
-                  ),
-                ),
-                SizedBox(height: 20),
-
-                // Policies Section
-                Text(
-                  "Policies",
-                  style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black),
-                ),
-                SizedBox(height: 10),
-
-                // Expansion Tile 1
-                Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Theme(
-                    data: Theme.of(context).copyWith(
-                      dividerColor: Colors.transparent,
-                    ),
-                    child: ExpansionTile(
-                      leading: Icon(Icons.arrow_circle_right_rounded),
-                      onExpansionChanged: (value) {
-                        setState(() {
-                          isOpen = value;
-                        });
-                      },
-                      title: Text(
-                        "Check-In/Out Rules",
-                        style: TextStyle(fontSize: 16, color: Colors.black),
-                      ),
-                      subtitle: Text(
-                        "Attendance Information",
-                        style: TextStyle(fontSize: 12, color: Colors.grey),
-                      ),
-                      trailing: AnimatedRotation(
-                        turns: isOpen ? 0.5 : 0,
-                        duration: Duration(milliseconds: 200),
-                        child: Icon(Icons.keyboard_arrow_down),
-                      ),
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Container(
-                            padding: EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(15),
-                                border: Border.all(
-                                  color: Colors.grey,
-                                  width: 1,
-                                )),
-                            child: Column(
-                              children: [
-                                _buildRuleRow(
-                                    "Week day: The extra class research 06:20PM - 8:30AM"),
-                                _buildRuleRow(
-                                    "Week day: The extra class research 06:20PM - 8:30AM"),
-                                _buildRuleRow(
-                                    "Week day: The extra class research 06:20PM - 8:30AM"),
-                              ],
-                            ),
-                          ),
-                        )
-                      ],
-                    ),
-                  ),
-                ),
-                SizedBox(height: 10),
-
-                // Expansion Tile 2
-                Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Theme(
-                    data: Theme.of(context).copyWith(
-                      dividerColor: Colors.transparent,
-                    ),
-                    child: ExpansionTile(
-                      leading: Icon(Icons.arrow_circle_right_rounded),
-                      onExpansionChanged: (value) {
-                        setState(() {
-                          isOpen1 = value;
-                        });
-                      },
-                      title: Text(
-                        "Check-In/Out Rules",
-                        style: TextStyle(fontSize: 16, color: Colors.black),
-                      ),
-                      subtitle: Text(
-                        "Attendance Information",
-                        style: TextStyle(fontSize: 12, color: Colors.grey),
-                      ),
-                      trailing: AnimatedRotation(
-                        turns: isOpen1 ? 0.5 : 0,
-                        duration: Duration(milliseconds: 200),
-                        child: Icon(Icons.keyboard_arrow_down),
-                      ),
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Container(
-                            padding: EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(15),
-                                border: Border.all(
-                                  color: Colors.grey,
-                                  width: 1,
-                                )),
-                            child: Column(
-                              children: [
-                                _buildRuleRow(
-                                    "Week day: The extra class research 06:20PM - 8:30AM"),
-                                _buildRuleRow(
-                                    "Week day: The extra class research 06:20PM - 8:30AM"),
-                                _buildRuleRow(
-                                    "Week day: The extra class research 06:20PM - 8:30AM"),
-                              ],
-                            ),
-                          ),
-                        )
-                      ],
-                    ),
-                  ),
-                ),
-                SizedBox(height: 20),
-
-                // Sign Out Button
-                ElevatedButton(
-                  onPressed: () {},
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.red,
-                    minimumSize: Size(double.infinity, 50),
-                    shape: RoundedRectangleBorder(
+                  // Expansion Tile 2
+                  Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
                       borderRadius: BorderRadius.circular(10),
                     ),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.logout_sharp,
-                        size: 16,
-                        color: Colors.white,
+                    child: Theme(
+                      data: Theme.of(context).copyWith(
+                        dividerColor: Colors.transparent,
                       ),
-                      SizedBox(width: 15),
-                      Text(
-                        "Sign Out",
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
+                      child: ExpansionTile(
+                        leading: Container(
+                          padding: const EdgeInsets.all(10.0),
+                          decoration: BoxDecoration(
+                            color: Colors.deepOrangeAccent.withValues(alpha: 0.2),
+                            borderRadius: BorderRadius.circular(12)
+                          ),
+                          child: Icon(LucideIcons.timer, color: Colors.deepOrangeAccent),
                         ),
-                      )
-                    ],
+                        onExpansionChanged: (value) {
+                          setState(() {
+                            isOpen1 = value;
+                          });
+                        },
+                        title: Text(
+                          "Late Arrival Policy",
+                          style: TextStyle(fontSize: 16, color: Colors.black),
+                        ),
+                        subtitle: Text(
+                          "Late Policy Information",
+                          style: TextStyle(fontSize: 12, color: Colors.grey),
+                        ),
+                        trailing: AnimatedRotation(
+                          turns: isOpen1 ? 0.5 : 0,
+                          duration: Duration(milliseconds: 200),
+                          child: Icon(Icons.keyboard_arrow_down),
+                        ),
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Container(
+                              padding: EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(15),
+                                  border: Border.all(
+                                    color: Colors.grey,
+                                    width: 1,
+                                  )),
+                              child: Column(
+                                children: [
+                                  _buildRuleRow(
+                                      "Week day: The extra class research 06:20PM - 8:30AM"),
+                                  _buildRuleRow(
+                                      "Week day: The extra class research 06:20PM - 8:30AM"),
+                                  _buildRuleRow(
+                                      "Week day: The extra class research 06:20PM - 8:30AM"),
+                                ],
+                              ),
+                            ),
+                          )
+                        ],
+                      ),
+                    ),
                   ),
-                ),
-                SizedBox(height: 20), // Bottom padding
-              ]),
+                  SizedBox(height: 20),
+
+                  Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Theme(
+                      data: Theme.of(context).copyWith(
+                        dividerColor: Colors.transparent,
+                      ),
+                      child: ExpansionTile(
+                        leading: Container(
+                          padding: const EdgeInsets.all(10.0),
+                          decoration: BoxDecoration(
+                            color: Colors.redAccent.withValues(alpha: 0.2),
+                            borderRadius: BorderRadius.circular(12)
+                          ),
+                          child: Icon(LucideIcons.logOut, color: Colors.redAccent),
+                        ),
+                        onExpansionChanged: (value) {
+                          setState(() {
+                            isOpen1 = value;
+                          });
+                        },
+                        title: Text(
+                          "Leave Request Guide Line",
+                          style: TextStyle(fontSize: 16, color: Colors.black),
+                        ),
+                        subtitle: Text(
+                          "Leave Request Information",
+                          style: TextStyle(fontSize: 12, color: Colors.grey),
+                        ),
+                        trailing: AnimatedRotation(
+                          turns: isOpen1 ? 0.5 : 0,
+                          duration: Duration(milliseconds: 200),
+                          child: Icon(Icons.keyboard_arrow_down),
+                        ),
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Container(
+                              padding: EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(15),
+                                  border: Border.all(
+                                    color: Colors.grey,
+                                    width: 1,
+                                  )),
+                              child: Column(
+                                children: [
+                                  _buildRuleRow(
+                                      "Week day: The extra class research 06:20PM - 8:30AM"),
+                                  _buildRuleRow(
+                                      "Week day: The extra class research 06:20PM - 8:30AM"),
+                                  _buildRuleRow(
+                                      "Week day: The extra class research 06:20PM - 8:30AM"),
+                                ],
+                              ),
+                            ),
+                          )
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Theme(
+                      data: Theme.of(context).copyWith(
+                        dividerColor: Colors.transparent,
+                      ),
+                      child: ExpansionTile(
+                        leading: Container(
+                          padding: const EdgeInsets.all(10.0),
+                          decoration: BoxDecoration(
+                            color: Colors.lightGreenAccent.withValues(alpha: 0.2),
+                            borderRadius: BorderRadius.circular(12)
+                          ),
+                          child: Icon(LucideIcons.timerReset, color: Colors.green),
+                        ),
+                        onExpansionChanged: (value) {
+                          setState(() {
+                            isOpen1 = value;
+                          });
+                        },
+                        title: Text(
+                          "Overtime Go outside",
+                          style: TextStyle(fontSize: 16, color: Colors.black),
+                        ),
+                        subtitle: Text(
+                          "Information",
+                          style: TextStyle(fontSize: 12, color: Colors.grey),
+                        ),
+                        trailing: AnimatedRotation(
+                          turns: isOpen1 ? 0.5 : 0,
+                          duration: Duration(milliseconds: 200),
+                          child: Icon(Icons.keyboard_arrow_down),
+                        ),
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Container(
+                              padding: EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(15),
+                                  border: Border.all(
+                                    color: Colors.grey,
+                                    width: 1,
+                                  )),
+                              child: Column(
+                                children: [
+                                  _buildRuleRow(
+                                      "Week day: The extra class research 06:20PM - 8:30AM"),
+                                  _buildRuleRow(
+                                      "Week day: The extra class research 06:20PM - 8:30AM"),
+                                  _buildRuleRow(
+                                      "Week day: The extra class research 06:20PM - 8:30AM"),
+                                ],
+                              ),
+                            ),
+                          )
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Theme(
+                      data: Theme.of(context).copyWith(
+                        dividerColor: Colors.transparent,
+                      ),
+                      child: ExpansionTile(
+                        leading: Container(
+                          padding: const EdgeInsets.all(10.0),
+                          decoration: BoxDecoration(
+                            color: Colors.limeAccent.withValues(alpha: 0.2),
+                            borderRadius: BorderRadius.circular(12)
+                          ),
+                          child: Icon(LucideIcons.alertTriangle, color: Colors.yellow),
+                        ),
+                        onExpansionChanged: (value) {
+                          setState(() {
+                            isOpen1 = value;
+                          });
+                        },
+                        title: Text(
+                          "Attendance Rule",
+                          style: TextStyle(fontSize: 16, color: Colors.black),
+                        ),
+                        subtitle: Text(
+                          "Attendance Information",
+                          style: TextStyle(fontSize: 12, color: Colors.grey),
+                        ),
+                        trailing: AnimatedRotation(
+                          turns: isOpen1 ? 0.5 : 0,
+                          duration: Duration(milliseconds: 200),
+                          child: Icon(Icons.keyboard_arrow_down),
+                        ),
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Container(
+                              padding: EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(15),
+                                  border: Border.all(
+                                    color: Colors.grey,
+                                    width: 1,
+                                  )),
+                              child: Column(
+                                children: [
+                                  _buildRuleRow(
+                                      "Week day: The extra class research 06:20PM - 8:30AM"),
+                                  _buildRuleRow(
+                                      "Week day: The extra class research 06:20PM - 8:30AM"),
+                                  _buildRuleRow(
+                                      "Week day: The extra class research 06:20PM - 8:30AM"),
+                                ],
+                              ),
+                            ),
+                          )
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  // Sign Out Button
+                  ElevatedButton(
+                    onPressed: _handleLogout,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.red,
+                      minimumSize: Size(double.infinity, 50),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.logout_sharp,
+                          size: 16,
+                          color: Colors.white,
+                        ),
+                        SizedBox(width: 15),
+                        Text(
+                          "Sign Out",
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
+                        )
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: 20), // Bottom padding
+                ]),
+              ),
             ),
-          ),
-        ],
-      ),
+          ],
+        ),
+      )
     );
   }
 

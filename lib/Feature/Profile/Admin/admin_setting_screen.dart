@@ -506,38 +506,7 @@ class _AdminSettingScreen extends State<AdminSettingScreen> {
                       )),
 
                   SizedBox(height: 20),
-
-                  // Sign Out Button
-                  ElevatedButton(
-                    onPressed: () {},
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.red,
-                      minimumSize: Size(double.infinity, 50),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.logout_sharp,
-                          size: 16,
-                          color: Colors.white,
-                        ),
-                        SizedBox(width: 15),
-                        Text(
-                          "Sign Out",
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
-                          ),
-                        )
-                      ],
-                    ),
-                  ),
-                  SizedBox(height: 20), // Bottom padding
+                   // Bottom padding
                 ]),
               ),
             ),

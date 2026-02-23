@@ -1,88 +1,58 @@
+// lib/ViewModel/leave_view_model.dart
 
 import 'package:flutter/material.dart';
 import 'package:flutter_start/Model/leave_model.dart';
+import 'package:flutter_start/service/Hive/leave_hive_service.dart';
+
 
 class LeaveViewModel extends ChangeNotifier {
-  List<LeaveModel> leaveData = [
-    LeaveModel(
-      id: '1',
-      name: 'Leave Request',
-      description: 'Family vacation to Bali',
-      leaveType: 'Annual Leave',
-      startDate: '2025-06-10',
-      endDate: '2025-06-20',
-      totalDays: 10,
-      status: 'Approved',
-      shift: 'Moring',
-      createdAt: '2025-05-15',
-      updatedAt: '2025-05-16',
-    ),
-    LeaveModel(
-      id: '2',
-      name: 'Leave Request',
-      description: 'Medical checkup and recovery',
-      leaveType: 'Sick Leave',
-      startDate: '2025-03-05',
-      endDate: '2025-03-07',
-      totalDays: 2,
-      status: 'Approved',
-      shift: 'Full Day',
-      createdAt: '2025-03-01',
-      updatedAt: '2025-03-02',
-    ),
-    LeaveModel(
-      id: '3',
-      name: 'Leave Request',
-      description: 'Brother\'s wedding ceremony',
-      leaveType: 'Personal Leave',
-      startDate: '2025-07-15',
-      endDate: '2025-07-18',
-      totalDays: 3,
-      status: 'Pending',
-      shift: 'Afternoon',
-      createdAt: '2025-07-01',
-      updatedAt: '2025-07-01',
-    ),
-    LeaveModel(
-      id: '4',
-      name: 'Leave Request',
-      description: 'Professional development workshop',
-      leaveType: 'Training',
-      startDate: '2025-09-08',
-      endDate: '2025-09-12',
-      totalDays: 5,
-      status: 'Approved',
-      shift: 'Morning',
-      createdAt: '2025-08-20',
-      updatedAt: '2025-08-21',
-    ),
-    LeaveModel(
-      id: '5',
-      name: 'Leave Request',
-      description: 'Emergency family matter',
-      leaveType: 'Emergency Leave',
-      startDate: '2025-02-25',
-      endDate: '2025-02-26',
-      totalDays: 1,
-      status: 'Rejected',
-      shift: 'Afternoon',
-      createdAt: '2025-02-24',
-      updatedAt: '2025-02-24',
-    ),
-  ];
+  final LeaveHiveService _service = LeaveHiveService();
 
-  void addLeave(LeaveModel leaveInfo){
+  List<LeaveModel> leaveData = [];
+  bool isLoading = false;
+
+  LeaveViewModel() {
+    loadLeaves();
+  }
+
+  Future<void> loadLeaves() async {
+    isLoading = true;
+    notifyListeners();
+
+    await _service.seedDefaultData();
+    leaveData = await _service.getAll();
+
+    isLoading = false;
+    notifyListeners();
+  }
+
+  Future<void> addLeave(LeaveModel leaveInfo) async {
+    await _service.add(leaveInfo);
     leaveData.add(leaveInfo);
     notifyListeners();
   }
-  void deleteLeave(String leaveID){
+
+  Future<void> deleteLeave(String leaveID) async {
+    await _service.delete(leaveID);
     leaveData.removeWhere((item) => item.id == leaveID);
     notifyListeners();
   }
-  void updateLeave(String leaveID, LeaveModel leaveInfo){
-    int index = leaveData.indexWhere((item) => item.id == leaveID);
+
+  Future<void> updateLeave(String leaveID, LeaveModel leaveInfo) async {
+    await _service.update(leaveInfo);
+    final index = leaveData.indexWhere((item) => item.id == leaveID);
     if (index != -1) {
       leaveData[index] = leaveInfo;
+    }
+    notifyListeners();
+  }
+
+  /// Update only the status field
+  Future<void> updateStatus(String leaveID, String newStatus) async {
+    await _service.updateStatus(leaveID, newStatus);
+    final index = leaveData.indexWhere((item) => item.id == leaveID);
+    if (index != -1) {
+      leaveData[index] = leaveData[index].copyWith(status: newStatus);
     }
     notifyListeners();
   }

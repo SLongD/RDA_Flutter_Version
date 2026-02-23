@@ -1,5 +1,8 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_start/Model/permission_model.dart';
+import 'package:flutter_start/ViewModel/auth_viewModel.dart';
 import 'package:flutter_start/ViewModel/permission_view_model.dart';
 import 'package:flutter_start/ViewModel/request_form_view_model.dart';
 import 'package:flutter_start/Widget/category_label.dart';
@@ -30,6 +33,14 @@ class _PermissionRequestBottomsheetState
     reasonController.dispose();
     super.dispose();
   }
+
+  final authVM = AuthViewmodel();
+
+  String _generateId() {
+  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  final random = Random();
+  return List.generate(8, (index) => chars[random.nextInt(chars.length)]).join();
+}
 
   @override
   Widget build(BuildContext context) {
@@ -265,7 +276,7 @@ class _PermissionRequestBottomsheetState
                               }
 
                               pvm.addPermission(PermissionModel(
-                                  id: '4',
+                                  id: _generateId(),
                                   name: 'Permission',
                                   description: reasonController.text,
                                   category: vm.selectedCategory ?? 'No select',
@@ -274,6 +285,7 @@ class _PermissionRequestBottomsheetState
                                   requestTime:
                                       time?.toFormattedTime ?? 'No set',
                                   shift: vm.selectedShift ?? "No Shift",
+                                  user: authVM.currentUser,
                                   createdAt: DateTime.now().toString(),
                                   updatedAt: DateTime.now().toString()));
                               vm.updateMenuOpen(false);

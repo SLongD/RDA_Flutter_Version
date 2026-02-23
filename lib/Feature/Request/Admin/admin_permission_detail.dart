@@ -49,7 +49,6 @@ class _AdminPermissionDetail extends State<AdminPermissionDetail> {
               backgroundColor: Colors.grey.shade200,
               automaticallyImplyLeading: true,
               title: const Text('Permission Details'),
-              
             ),
             body: SingleChildScrollView(
               child: Container(
@@ -61,8 +60,9 @@ class _AdminPermissionDetail extends State<AdminPermissionDetail> {
                         children: [
                           CircleAvatar(
                             radius: 30,
-                            backgroundImage:
-                                AssetImage('assets/luffy_gear5.png'),
+                            backgroundImage: NetworkImage(widget
+                                    .detailData?.user?.image ??
+                                "https://i.pinimg.com/736x/3d/71/4f/3d714ff27bc67039cfc70c4b28cac922.jpg"),
                           ),
                           SizedBox(width: 10),
                           Column(
@@ -74,10 +74,11 @@ class _AdminPermissionDetail extends State<AdminPermissionDetail> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    "Eang Kimlong",
-                                    style: TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 16),
+                                    "${widget.detailData?.user?.firstName ?? ""} ${widget.detailData?.user?.lastName ?? ""}",
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 16,
+                                    ),
                                   ),
                                   SizedBox(width: 145),
                                   Container(
@@ -101,7 +102,7 @@ class _AdminPermissionDetail extends State<AdminPermissionDetail> {
                                 ],
                               ),
                               Text(
-                                "ean004@gmail.com",
+                                widget.detailData?.user?.email ?? "No Email",
                                 style:
                                     TextStyle(fontSize: 12, color: Colors.grey),
                               )
@@ -132,62 +133,79 @@ class _AdminPermissionDetail extends State<AdminPermissionDetail> {
                               ),
                             ),
                             const SizedBox(height: 10),
-                              Row(
-                                children: [
-                                  FieldLabel(
-                                      label: "Date",
-                                      value: widget.detailData?.requestDate ??
-                                          "No Date",
-                                      width: screenWidth * 0.45),
-                                  SizedBox(width: screenWidth * 0.04),
-                                  FieldLabel(
-                                      label: "Request Type",
-                                      value: widget.detailData?.category ??
-                                          "No Category",
-                                      icon: Icons.grid_view_rounded,
-                                      width: screenWidth * 0.45,
-                                      isNoIcon: false),
-                                ],
-                              ),
-                            
+                            Row(
+                              children: [
+                                FieldLabel(
+                                    label: "Date",
+                                    value: widget.detailData?.requestDate ??
+                                        "No Date",
+                                    width: screenWidth * 0.45),
+                                SizedBox(width: screenWidth * 0.04),
+                                FieldLabel(
+                                    label: "Request Type",
+                                    value: widget.detailData?.category ??
+                                        "No Category",
+                                    icon: Icons.grid_view_rounded,
+                                    width: screenWidth * 0.45,
+                                    isNoIcon: false),
+                              ],
+                            ),
+
                             const SizedBox(height: 20),
-                              Row(
-                                children: [
-                                  FieldLabel(
-                                      label: "Arrive Time",
-                                      value: widget.detailData?.requestTime ??
-                                          "No Duration",
-                                      icon: Icons.alarm,
-                                      width: screenWidth * 0.45),
-                                  SizedBox(width: screenWidth * 0.04),
-                                  FieldLabel(
-                                      label: 'Shift',
-                                      value: widget.detailData?.shift ??
-                                          "No Shift",
-                                      isNoIcon: true),
-                                ],
-                              ),
+                            Row(
+                              children: [
+                                FieldLabel(
+                                    label: "Arrive Time",
+                                    value: widget.detailData?.requestTime ??
+                                        "No Duration",
+                                    icon: Icons.alarm,
+                                    width: screenWidth * 0.45),
+                                SizedBox(width: screenWidth * 0.04),
+                                FieldLabel(
+                                    label: 'Shift',
+                                    value:
+                                        widget.detailData?.shift ?? "No Shift",
+                                    isNoIcon: true),
+                              ],
+                            ),
                             //const SizedBox(height: 20),
                             const SizedBox(height: 20),
-                              FieldLabel(
-                                label: "Reason for Leave *",
-                                value: widget.detailData?.description ??
-                                    "No Reason Provided",
-                                width: double.infinity,
-                                isNoIcon: true,
-                                height: screenHeight * 0.2,
-                              ),
+                            FieldLabel(
+                              label: "Reason for Leave *",
+                              value: widget.detailData?.description ??
+                                  "No Reason Provided",
+                              width: double.infinity,
+                              isNoIcon: true,
+                              height: screenHeight * 0.2,
+                            ),
                           ],
                         ),
                       )),
-
                       SizedBox(height: 20),
-
                       Row(
                         children: [
-                          ApproveButton(width: screenWidth * 0.43),
+                          ApproveButton(
+                              onTap: () {
+                                setState(() {
+                                  pvm.updateStatus(
+                                      widget.detailData?.id ?? "No",
+                                      "Approved");
+                                });
+                              },
+                              width: screenWidth * 0.43),
                           SizedBox(width: screenWidth * 0.14 - 32),
-                          ApproveButton(title: "Reject",backgroundColor: Colors.red ,icon: Icons.close,width: screenWidth * 0.43),
+                          ApproveButton(
+                              title: "Reject",
+                              onTap: () {
+                                setState(() {
+                                  pvm.updateStatus(
+                                      widget.detailData?.id ?? "No",
+                                      "Approved");
+                                });
+                              },
+                              backgroundColor: Colors.red,
+                              icon: Icons.close,
+                              width: screenWidth * 0.43),
                         ],
                       )
                     ],

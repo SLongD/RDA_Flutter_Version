@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_start/Model/Enum/request_status_color.dart';
-import 'package:flutter_start/Model/attendance_model.dart';
+import 'package:flutter_start/Model/permission_model.dart';
 import 'package:flutter_start/extensions/date_format_extension.dart';
 
+
 class AdminPermissionCard extends StatelessWidget {
-  final AttendanceModel? attendanceModel;
+  final PermissionModel? permissionModel;
   const AdminPermissionCard({
     super.key,
-    this.attendanceModel,
+    this.permissionModel,
   });
 
   Color getStatusColor() {
-    switch (attendanceModel?.status) {
+    switch (permissionModel?.status) {
       case 'Present':
         return const Color.fromARGB(255, 0, 153, 0);
       case 'Late':
@@ -25,6 +26,7 @@ class AdminPermissionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    RequestStatusColor statusColor = RequestStatusColor.fromStatus(permissionModel?.status);
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 0, vertical: 8),
       padding: EdgeInsets.symmetric(vertical: 10),
@@ -47,7 +49,7 @@ class AdminPermissionCard extends StatelessWidget {
               margin: EdgeInsets.fromLTRB(0, 12, 0, 140),
               width: 8,
               decoration: BoxDecoration(
-                color: getStatusColor(),
+                color: statusColor.getStatusColor(),
                 borderRadius: BorderRadius.only(
                   topRight: Radius.circular(16),
                   bottomRight: Radius.circular(16),
@@ -63,17 +65,17 @@ class AdminPermissionCard extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        const CircleAvatar(
+                        CircleAvatar(
                           radius: 25,
                           backgroundImage:
-                              AssetImage('assets/image_avarta.jpg'),
+                              NetworkImage(permissionModel?.user?.image?? "https://i.pinimg.com/736x/3d/71/4f/3d714ff27bc67039cfc70c4b28cac922.jpg"),
                         ),
                         const SizedBox(width: 12),
-                        const Column(
+                        Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Eang Kimlong',
+                              "${permissionModel?.user?.firstName?? "No name"} ${permissionModel?.user?.lastName?? "No name"}",
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
@@ -95,15 +97,15 @@ class AdminPermissionCard extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 9, vertical: 5),
                           decoration: BoxDecoration(
-                            color: getStatusColor().withValues(alpha: 0.09),
+                            color: statusColor.getStatusBackgroundColor(),
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: getStatusColor()),
+                            border: Border.all(color: statusColor.getStatusColor()),
                           ),
                           child: Text(
-                            attendanceModel?.status ?? 'Pending',
+                            permissionModel?.status ?? 'Pending',
                             style: TextStyle(
                               fontSize: 12,
-                              color: getStatusColor(),
+                              color: statusColor.getStatusColor(),
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -133,7 +135,7 @@ class AdminPermissionCard extends StatelessWidget {
                                   style: TextStyle(color: Colors.grey, fontSize: 14),
                                 ),
                                 Text(
-                                  "27-08-2025",
+                                  permissionModel?.requestDate.toFormattedDate?? "",
                                   style: TextStyle(color: Colors.black, fontSize: 16),
                                 ),
                               ],
@@ -147,7 +149,7 @@ class AdminPermissionCard extends StatelessWidget {
                                   style: TextStyle(color: Colors.grey, fontSize: 14),
                                 ),
                                 Text(
-                                  "Morning",
+                                  permissionModel?.shift?? "Moring",
                                   style: TextStyle(color: Colors.black, fontSize: 16),
                                 ),
                               ],
@@ -169,7 +171,7 @@ class AdminPermissionCard extends StatelessWidget {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                "Dear teacher , My name is Sou Phallin . I would like to ask permission for being late today because my motorcycle is broken . Thank teacher",
+                                permissionModel?.description?? "I want to relax",
                                 style: TextStyle(color: Colors.black, fontSize: 16),
                                 softWrap: true,         
                                 maxLines: 3,

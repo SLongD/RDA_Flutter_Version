@@ -3,6 +3,8 @@ import 'package:flutter_start/CustomComponent/app_bar_component.dart';
 import 'package:flutter_start/CustomComponent/credit_attendance_chart.dart';
 import 'package:flutter_start/CustomComponent/guage_chart.dart';
 import 'package:flutter_start/ViewModel/attendance_view_model.dart';
+import 'package:flutter_start/ViewModel/auth_viewModel.dart';
+import 'package:flutter_start/extensions/date_format_extension.dart';
 import 'package:provider/provider.dart';
 
 class ScanScreen extends StatefulWidget {
@@ -12,7 +14,8 @@ class ScanScreen extends StatefulWidget {
   State<ScanScreen> createState() => _ScanScreenState();
 }
 
-class _ScanScreenState extends State<ScanScreen> with SingleTickerProviderStateMixin {
+class _ScanScreenState extends State<ScanScreen>
+    with SingleTickerProviderStateMixin {
   bool isSwiped = false;
   bool isSwiping = false;
   bool isCheckingIn = false;
@@ -27,6 +30,12 @@ class _ScanScreenState extends State<ScanScreen> with SingleTickerProviderStateM
       vsync: this,
       duration: Duration(milliseconds: 1500),
     );
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final authVM = context.read<AuthViewmodel>();
+      await authVM.loadCurrentUser();
+      final avm = context.read<AttendanceViewModel>();
+      await avm.getTodayAttendence();
+    });
   }
 
   @override
@@ -64,7 +73,7 @@ class _ScanScreenState extends State<ScanScreen> with SingleTickerProviderStateM
                         textAlign: TextAlign.left,
                       ),
                       const SizedBox(height: 16),
-                
+
                       // Two equal-width containers
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -85,7 +94,7 @@ class _ScanScreenState extends State<ScanScreen> with SingleTickerProviderStateM
                             ),
                           ),
                           const SizedBox(width: 12),
-                
+
                           // Right Container - Check-In Info
                           Expanded(
                             child: Container(
@@ -129,8 +138,11 @@ class _ScanScreenState extends State<ScanScreen> with SingleTickerProviderStateM
                                               ],
                                             ),
                                             const SizedBox(height: 12),
-                                            const Text(
-                                              "7:20 am",
+                                            Text(
+                                              avm.todayUserRecord
+                                                      ?.checkInTime?.toFormattedTime ??
+                                                  "N/A",
+                                              
                                               style: TextStyle(
                                                 fontSize: 24,
                                                 fontWeight: FontWeight.bold,
@@ -197,8 +209,9 @@ class _ScanScreenState extends State<ScanScreen> with SingleTickerProviderStateM
                                             ],
                                           ),
                                           const SizedBox(height: 12),
-                                          const Text(
-                                            "5:20 pm",
+                                          Text(
+                                            avm.todayUserRecord?.checkOutTime?.toFormattedTime ??
+                                                "N/A",
                                             style: TextStyle(
                                               fontSize: 24,
                                               fontWeight: FontWeight.bold,
@@ -244,7 +257,7 @@ class _ScanScreenState extends State<ScanScreen> with SingleTickerProviderStateM
                         textAlign: TextAlign.left,
                       ),
                       SizedBox(height: 16),
-                
+
                       Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
@@ -273,7 +286,7 @@ class _ScanScreenState extends State<ScanScreen> with SingleTickerProviderStateM
                         ),
                       ),
                       SizedBox(height: 20),
-                
+
                       // Column(
                       //   children: [
                       //     Text("Extra Activity"),
@@ -281,14 +294,12 @@ class _ScanScreenState extends State<ScanScreen> with SingleTickerProviderStateM
                       //     ExtraActivitieCard(),
                       //   ],
                       // )
-
                     ],
                   ),
                 ),
               ),
             ],
-          )
-      );
+          ));
     });
   }
 }

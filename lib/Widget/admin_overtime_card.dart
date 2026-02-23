@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_start/Model/Enum/request_status_color.dart';
+import 'package:flutter_start/Model/overtime_model.dart';
+import 'package:flutter_start/extensions/date_format_extension.dart';
 
 class AdminOvertimeCard extends StatelessWidget {
-  final Map<String, dynamic> data;
+  final OvertimeModel cardData;
 
   const AdminOvertimeCard({
     super.key,
-    required this.data,
+    required this.cardData,
   });
 
   @override
   Widget build(BuildContext context) {
+    RequestStatusColor colorStatus = RequestStatusColor.fromStatus(cardData.status);
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
@@ -33,7 +37,7 @@ class AdminOvertimeCard extends StatelessWidget {
               width: 6,
               margin: const EdgeInsets.symmetric(vertical: 15),
               decoration: BoxDecoration(
-                color: data['color'],
+                color: colorStatus.getStatusColor(),
                 borderRadius: BorderRadius.circular(16),
               ),
             ),
@@ -46,7 +50,7 @@ class AdminOvertimeCard extends StatelessWidget {
                   children: [
                     // Left Column - Name & Start Time
                     Flexible(
-                      flex: 1,
+                      flex: 2,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
@@ -61,7 +65,7 @@ class AdminOvertimeCard extends StatelessWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            data['name'],
+                            "Ly Meng",
                             style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
@@ -81,7 +85,7 @@ class AdminOvertimeCard extends StatelessWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            data['startTime'],
+                            cardData.startTime.toFormattedTimeString(),
                             style: const TextStyle(
                               fontSize: 16,
                               color: Colors.black87,
@@ -96,7 +100,7 @@ class AdminOvertimeCard extends StatelessWidget {
 
                     // Middle Column - Date & End Time
                     Flexible(
-                      flex: 1,
+                      flex: 3,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
@@ -111,7 +115,7 @@ class AdminOvertimeCard extends StatelessWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            data['shift'],
+                           cardData.requestDate.toFormattedDate,
                             style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
@@ -129,7 +133,7 @@ class AdminOvertimeCard extends StatelessWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            data['endTime'],
+                            cardData.endTime.toFormattedTimeString(),
                             style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
@@ -144,7 +148,7 @@ class AdminOvertimeCard extends StatelessWidget {
                     
                     // Right Column - Member & Status
                     Flexible(
-                      flex: 1,
+                      flex: 2,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
@@ -159,7 +163,7 @@ class AdminOvertimeCard extends StatelessWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            data['type'],
+                            '10',
                             style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
@@ -177,11 +181,11 @@ class AdminOvertimeCard extends StatelessWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            data['duration'],
-                            style: const TextStyle(
+                            cardData.status,
+                            style:  TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
-                              color: Colors.red,
+                              color: colorStatus.getStatusColor(),
                             ),
                           ),
                         ],

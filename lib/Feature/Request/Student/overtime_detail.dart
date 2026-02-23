@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_start/Feature/Request/Student/overtime_tab.dart';
 import 'package:flutter_start/Model/Enum/request_status_color.dart';
 import 'package:flutter_start/Model/overtime_model.dart';
+import 'package:flutter_start/ViewModel/auth_viewModel.dart';
 import 'package:flutter_start/ViewModel/over_time_view_model.dart';
 import 'package:flutter_start/ViewModel/request_form_view_model.dart';
 import 'package:flutter_start/Widget/date_pick_label.dart';
@@ -33,9 +34,14 @@ class _OvertimeDetail extends State<OvertimeDetail> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<AuthViewmodel>().loadCurrentUser();
+    });
   }
+  
   @override
   Widget build(BuildContext context) {
+    final authVM = context.watch<AuthViewmodel>();
     RequestStatusColor colorStatus = RequestStatusColor.fromStatus(widget.detailData?.status);
     return Consumer2<RequestFormViewModel, OverTimeViewModel>(builder: (context, vm, ovm, child){
       return LayoutBuilder(builder: (context, constraints) {
@@ -145,7 +151,7 @@ class _OvertimeDetail extends State<OvertimeDetail> {
                       children: [
                         CircleAvatar(
                           radius: 30,
-                          backgroundImage: AssetImage('assets/luffy_gear5.png'),
+                          backgroundImage: NetworkImage(authVM.currentUser?.image?? "https://i.pinimg.com/736x/3d/71/4f/3d714ff27bc67039cfc70c4b28cac922.jpg"),
                         ),
                         SizedBox(width: 10),
                         Column(
@@ -157,7 +163,7 @@ class _OvertimeDetail extends State<OvertimeDetail> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  "Eang Kimlong",
+                                  "${authVM.currentUser?.firstName?? " "} ${authVM.currentUser?.lastName?? " "}",
                                   style: TextStyle(
                                       fontWeight: FontWeight.bold, fontSize: 16),
                                 ),
@@ -181,7 +187,7 @@ class _OvertimeDetail extends State<OvertimeDetail> {
                               ],
                             ),
                             Text(
-                              "ean004@gmail.com",
+                              authVM.currentUser?.email?? "No Email",
                               style: TextStyle(fontSize: 12, color: Colors.grey),
                             )
                           ],
@@ -303,6 +309,7 @@ class _OvertimeDetail extends State<OvertimeDetail> {
                                       startTime: startTime?.toFormattedTime?? "No time", 
                                       endTime: endTime?.toFormattedTime?? "No time", 
                                       duration: TimeOfDay.now().buildDurationText(startTime, endTime), 
+                                      user: authVM.currentUser,
                                       createdAt: DateTime.now().toString(), 
                                       updatedAt: DateTime.now().toString()
                                     )

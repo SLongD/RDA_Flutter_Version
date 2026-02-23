@@ -1,16 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_start/Feature/Request/Student/overtime_tab.dart';
 import 'package:flutter_start/Model/Enum/request_status_color.dart';
 import 'package:flutter_start/Model/overtime_model.dart';
 import 'package:flutter_start/ViewModel/over_time_view_model.dart';
 import 'package:flutter_start/ViewModel/request_form_view_model.dart';
 import 'package:flutter_start/Widget/approve_button.dart';
-import 'package:flutter_start/Widget/date_pick_label.dart';
 import 'package:flutter_start/Widget/field_label.dart';
 import 'package:flutter_start/Widget/student_overtime_card.dart';
-import 'package:flutter_start/Widget/text_field_label.dart';
-import 'package:flutter_start/Widget/time_pick_label.dart';
-import 'package:flutter_start/extensions/date_time_extension.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
@@ -145,17 +140,21 @@ class _AdminOvertimeDetail extends State<AdminOvertimeDetail> {
                             Row(
                               children: [
                                 FieldLabel(
-                                    label: "Duration",
-                                    value: widget.detailData?.requestTime ??
-                                        "No Duration",
-                                    icon: Icons.alarm,
-                                    width: screenWidth * 0.45),
-                                SizedBox(width: screenWidth * 0.04),
+                                  label: "Duration",
+                                  value: widget.detailData?.duration ??
+                                      "No Duration",
+                                  icon: Icons.alarm,
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 20),
+                            Row(
+                              children: [
                                 FieldLabel(
-                                    label: "Type",
-                                    value: "Week Day",
-                                    icon: Icons.note,
-                                    width: screenWidth * 0.45),
+                                  label: "Type",
+                                  value: "Week Day",
+                                  icon: Icons.note,
+                                ),
                               ],
                             ),
                             const SizedBox(height: 20),
@@ -220,7 +219,7 @@ class _AdminOvertimeDetail extends State<AdminOvertimeDetail> {
                                   padding: EdgeInsets.only(top: 0),
                                   itemCount: 5,
                                   itemBuilder: (context, index) {
-                                    return StudentOvertimeCard();
+                                    return StudentOvertimeCard(requestData: ovm.overtimeData[index]);
                                   },
                                 ),
                               ),
@@ -233,10 +232,21 @@ class _AdminOvertimeDetail extends State<AdminOvertimeDetail> {
                       ),
                       Row(
                         children: [
-                          ApproveButton(width: screenWidth * 0.43),
+                          ApproveButton(
+                            onTap: (){
+                              setState(() {
+                                ovm.updateStatus(widget.detailData?.id?? "No", "Approved");
+                              });
+                            },
+                            width: screenWidth * 0.43),
                           SizedBox(width: screenWidth * 0.14 - 32),
                           ApproveButton(
                               title: "Reject",
+                              onTap: (){
+                                setState(() {
+                                  ovm.updateStatus(widget.detailData?.id?? "No", "Rejected");
+                                });
+                              },
                               backgroundColor: Colors.red,
                               icon: Icons.close,
                               width: screenWidth * 0.43),

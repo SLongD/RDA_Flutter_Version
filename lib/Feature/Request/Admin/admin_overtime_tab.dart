@@ -52,18 +52,18 @@ class AdminOvertimeTab extends StatelessWidget {
         context: context,
         removeTop: true,
         child: ListView.builder(
-          itemCount: scheduleData.length,
+          itemCount: ovm.overtimeData.length,
           itemBuilder: (context, index) {
             return GestureDetector(
               onTap: () {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => AdminOvertimeDetail()
+                    builder: (context) => AdminOvertimeDetail(detailData: ovm.overtimeData[index])
                   ),
                 );
               },
-              child: AdminOvertimeCard(data: scheduleData[index]),
+              child: AdminOvertimeCard(cardData: ovm.overtimeData[index]),
             );
           },
         ),

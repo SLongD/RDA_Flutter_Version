@@ -18,7 +18,7 @@ class _LocationScreenState extends State<LocationScreen> {
   final _trackingLatController = TextEditingController();
   final _trackingLngController = TextEditingController();
 
-  double _radiusController = 0;
+  double _radiusController = 100;
 
   Position? _currentPosition;
   String? _errorMessage;

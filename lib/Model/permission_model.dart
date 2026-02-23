@@ -1,42 +1,94 @@
 import 'package:flutter_start/Model/i_request_card_data.dart';
+import 'package:flutter_start/Model/user_model.dart';
+import 'package:hive/hive.dart';
 
-class PermissionModel implements IRequestCardData {
+part 'permission_model.g.dart';
+
+@HiveType(typeId: 2)
+class PermissionModel extends HiveObject implements IRequestCardData {
+
+  @HiveField(0)
   @override
   final String id;
   
+  @HiveField(1)
   @override
   final String name;
   
+  @HiveField(2)
   @override
   final String description;
   
+  @HiveField(3)
   @override
   final String requestDate;
   
+  @HiveField(4)
   @override
   final String status;
   
+  @HiveField(5)
   @override
   final String requestTime;
   
   // Additional fields specific to PermissionModel
+  @HiveField(6)
   final String category;
+
+  @HiveField(7)
   final String shift;
+
+  @HiveField(8)
+  final UserModel? user;
+
+  @HiveField(9)
   final String createdAt;
+
+  @HiveField(10)
   final String updatedAt;
 
-  const PermissionModel({
+  PermissionModel({
     required this.id,
     required this.name,
     required this.description,
     required this.category,
     required this.requestDate,
     required this.status,
+    required this.user,
     required this.requestTime,
     required this.shift,
+
     required this.createdAt,
     required this.updatedAt,
   });
+
+  PermissionModel copyWith({
+  String? id,
+  String? name,
+  String? description,
+  String? category,
+  String? requestDate,
+  String? status,
+  String? requestTime,
+  String? shift,
+  UserModel? user,
+  String? createdAt,
+  String? updatedAt,
+}) {
+  return PermissionModel(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    description: description ?? this.description,
+    category: category ?? this.category,
+    requestDate: requestDate ?? this.requestDate,
+    status: status ?? this.status,
+    requestTime: requestTime ?? this.requestTime,
+    shift: shift ?? this.shift,
+    user: user ?? this.user,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+}
 
   // Factory constructor for API integration
   factory PermissionModel.fromJson(Map<String, dynamic> json) {
@@ -49,6 +101,7 @@ class PermissionModel implements IRequestCardData {
       status: json['status']?.toString() ?? 'Pending',
       requestTime: json['requestTime']?.toString() ?? json['request_time']?.toString() ?? '',
       shift: json['shift']?.toString() ?? '',
+      user: json['user'] ?? [],
       createdAt: json['createdAt']?.toString() ?? json['created_at']?.toString() ?? '',
       updatedAt: json['updatedAt']?.toString() ?? json['updated_at']?.toString() ?? '',
     );
@@ -65,36 +118,10 @@ class PermissionModel implements IRequestCardData {
       'status': status,
       'request_time': requestTime,
       'shift': shift,
+      'user': user,
       'created_at': createdAt,
       'updated_at': updatedAt,
     };
-  }
-
-  // Create a copy with modified fields (useful for state management)
-  PermissionModel copyWith({
-    String? id,
-    String? name,
-    String? description,
-    String? category,
-    String? requestDate,
-    String? status,
-    String? requestTime,
-    String? shift,
-    String? createdAt,
-    String? updatedAt,
-  }) {
-    return PermissionModel(
-      id: id ?? this.id,
-      name: name ?? this.name,
-      description: description ?? this.description,
-      category: category ?? this.category,
-      requestDate: requestDate ?? this.requestDate,
-      status: status ?? this.status,
-      requestTime: requestTime ?? this.requestTime,
-      shift: shift ?? this.shift,
-      createdAt: createdAt ?? this.createdAt,
-      updatedAt: updatedAt ?? this.updatedAt,
-    );
   }
 
   @override

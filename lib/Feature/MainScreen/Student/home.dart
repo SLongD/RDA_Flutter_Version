@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_start/LocationPermission/get_current_location.dart';
+import 'package:flutter_start/ViewModel/attendance_view_model.dart';
+import 'package:flutter_start/ViewModel/auth_viewModel.dart';
 import 'package:flutter_start/ViewModel/location_view_model.dart';
 import 'package:flutter_start/ViewModel/request_form_view_model.dart';
 import 'package:flutter_start/Feature/Attendance/attendace_screen.dart';
@@ -50,6 +52,12 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         vm.updateMenuOpen(false);
       }
     });
+
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+    final authVM = context.read<AuthViewmodel>();
+    await authVM.loadCurrentUser();
+    
+  });
   }
 
   @override
@@ -233,99 +241,144 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
 
 
 
+  // void _handleCheckInOut() async {
+  //   final now = TimeOfDay.now();
+  //   final currentTime = now.hour * 60 + now.minute; // Convert to minutes for easier comparison
+    
+  //   // Check-in time: 7:00 AM to 12:00 PM (07:00 - 12:00)
+  //   final checkInStart = 7 * 60; // 7:00 AM = 420 minutes
+  //   final checkInEnd = 12 * 60; // 12:00 PM = 720 minutes
+    
+  //   // Check-out time: 1:30 PM to 5:30 PM (13:30 - 17:30)
+  //   final checkOutStart = 13 * 60 + 30; // 1:30 PM = 810 minutes
+  //   final checkOutEnd = 17 * 60 + 30; // 5:30 PM = 1050 minutes
+    
+  //   // if (currentTime >= checkInStart && currentTime <= checkInEnd) {
+
+  //   //   final controller = _showMessage(
+  //   //     '✓ Ready to check-in',
+  //   //     isError: false,
+  //   //   );
+
+  //   //   // Wait until SnackBar disappears
+  //   //   await controller.closed;
+
+  //   //   if (!mounted) return;
+
+  //   //   setState(() {
+  //   //     isCheckingIn = true;
+  //   //     isCheckOut = false;
+  //   //     isCheck = true;
+  //   //     isSwiped = false;
+  //   //     isSwiping = false;
+  //   //   });
+      
+  //   // } else if (currentTime >= checkOutStart && currentTime <= checkOutEnd) {
+
+  //   //   final controller = _showMessage(
+  //   //     '✓ Ready to check-out',
+  //   //     isError: false,
+  //   //   );
+
+  //   //   // Wait until SnackBar disappears
+  //   //   await controller.closed;
+
+  //   //   if (!mounted) return;
+
+  //   //   setState(() {
+  //   //     isCheckOut = true;
+  //   //     isCheckingIn = false;
+  //   //     isCheck = true;
+  //   //     isSwiped = false;
+  //   //     isSwiping = false;
+  //   //   });
+      
+      
+  //   // } else {
+  //   //   // Outside of valid time windows
+  //   //   String message;
+  //   //   if (currentTime < checkInStart) {
+  //   //     message = 'Check-in starts at 7:00 AM';
+  //   //   } else if (currentTime > checkInEnd && currentTime < checkOutStart) {
+  //   //     message = 'Check-out starts at 1:30 PM';
+  //   //   } else {
+  //   //     message = 'Check-out ended at 5:30 PM';
+  //   //   }
+      
+  //   //   _showMessage(
+  //   //     message,
+  //   //     isError: true,
+  //   //   );
+  //   // }
+
+  //   setState(() {
+  //       isCheckOut = true;
+  //       isCheckingIn = false;
+  //       isCheck = true;
+  //       isSwiped = false;
+  //       isSwiping = false;
+  //     });
+  // }
+
   void _handleCheckInOut() async {
-    final now = TimeOfDay.now();
-    final currentTime = now.hour * 60 + now.minute; // Convert to minutes for easier comparison
-    
-    // Check-in time: 7:00 AM to 12:00 PM (07:00 - 12:00)
-    final checkInStart = 7 * 60; // 7:00 AM = 420 minutes
-    final checkInEnd = 12 * 60; // 12:00 PM = 720 minutes
-    
-    // Check-out time: 1:30 PM to 5:30 PM (13:30 - 17:30)
-    final checkOutStart = 13 * 60 + 30; // 1:30 PM = 810 minutes
-    final checkOutEnd = 17 * 60 + 30; // 5:30 PM = 1050 minutes
-    
-    if (currentTime >= checkInStart && currentTime <= checkInEnd) {
+  final avm = context.read<AttendanceViewModel>();
+  final checkStatus = avm.todayCheckStatus;
 
-      final controller = _showMessage(
-        '✓ Ready to check-in',
-        isError: false,
-      );
+  if (checkStatus == 'waiting') {
+    // No record today → show Check In
+    setState(() {
+      isCheckingIn = true;
+      isCheckOut = false;
+      isCheck = true;
+      isSwiped = false;
+      isSwiping = false;
+    });
+  } else if (checkStatus == 'checkedIn') {
+    // Already checked in → show Check Out
+    setState(() {
+      isCheckOut = true;
+      isCheckingIn = false;
+      isCheck = true;
+      isSwiped = false;
+      isSwiping = false;
+    });
+  } else {
+    // Already checked out
+    _showMessage('You have already checked out today', isError: false);
+  }
+}
 
-      // Wait until SnackBar disappears
-      await controller.closed;
-
-      if (!mounted) return;
-
-      setState(() {
-        isCheckingIn = true;
-        isCheckOut = false;
-        isCheck = true;
-        isSwiped = false;
-        isSwiping = false;
-      });
-      
-    } else if (currentTime >= checkOutStart && currentTime <= checkOutEnd) {
-
-      final controller = _showMessage(
-        '✓ Ready to check-out',
-        isError: false,
-      );
-
-      // Wait until SnackBar disappears
-      await controller.closed;
-
-      if (!mounted) return;
-
-      setState(() {
-        isCheckOut = true;
-        isCheckingIn = false;
-        isCheck = true;
-        isSwiped = false;
-        isSwiping = false;
-      });
-      
-      
-    } else {
-      // Outside of valid time windows
-      String message;
-      if (currentTime < checkInStart) {
-        message = 'Check-in starts at 7:00 AM';
-      } else if (currentTime > checkInEnd && currentTime < checkOutStart) {
-        message = 'Check-out starts at 1:30 PM';
-      } else {
-        message = 'Check-out ended at 5:30 PM';
-      }
-      
-      _showMessage(
-        message,
-        isError: true,
-      );
-    }
+  String _generateId() {
+  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  final random = Random();
+  return List.generate(8, (index) => chars[random.nextInt(chars.length)]).join();
   }
 
   // Called when swipe is completed
   void _performCheckInOut() async {
-    try {
-      if (isCheckingIn) {
-        
-        // Example: await apiService.checkIn(userId: currentUser.id);
-        debugPrint('Check-in performed at ${DateTime.now()}');
-      } else if (isCheckOut) {
-        
-        // Example: await apiService.checkOut(userId: currentUser.id);
-        debugPrint('Check-out performed at ${DateTime.now()}');
-      }
-    } catch (e) {
-      debugPrint('Check-in/out error: $e');
-      if (mounted) {
-        _showMessage(
-          'Operation failed: ${e.toString()}',
-          isError: true,
-        );
-      }
+  try {
+    final avm = context.read<AttendanceViewModel>();
+
+
+    if (isCheckingIn) {
+      final id = _generateId();
+      await avm.checkIn(id);
+      debugPrint('Check-in performed at ${DateTime.now()}');
+      await avm.changeStatus(id, "checkedIn");
+    } else if (isCheckOut) {
+      final id = avm.todayUserRecord?.id?? "";
+      await avm.checkOut(id);
+      debugPrint('Check-out performed at ${DateTime.now()}');
+    }
+
+
+  } catch (e) {
+    debugPrint('Check-in/out error: $e');
+    if (mounted) {
+      _showMessage('Operation failed: ${e.toString()}', isError: true);
     }
   }
+}
 
   ScaffoldFeatureController<SnackBar, SnackBarClosedReason> _showMessage(
   String message, {
@@ -355,7 +408,10 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<RequestFormViewModel>();
+    final avm = context.watch<AttendanceViewModel>();
     final height = MediaQuery.of(context).size.height;
+    final checkStatus = avm.todayCheckStatus;
+    final isCheckingIn = checkStatus == 'waiting';
 
     return Stack(
       children: [
@@ -396,7 +452,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                     tabs: [
                       const Tab(icon: Icon(Icons.home), text: 'Home'),
                       const Tab(icon: Icon(Icons.add_task_rounded), text: 'Attn'),
-                      // Empty tab for center button space
+                      
                       Tab(
                         icon: SizedBox(width: 80, height: 48),
                         iconMargin: EdgeInsets.zero,
@@ -414,24 +470,24 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 ),
                 // Center biometric button - floating above the bar
                 Positioned(
-                  top: -20, // Position above the bar
+                  top: 0, // Position above the bar
                   left: MediaQuery.of(context).size.width / 2 - 35, // Center horizontally
                   child: GestureDetector(
                     onTap: _secureScanProcess,
                     child: Container(
                       decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.3),
-                            blurRadius: 10,
-                            spreadRadius: 2,
-                          )
-                        ],
+                        // shape: BoxShape.circle,
+                        // boxShadow: [
+                        //   BoxShadow(
+                        //     color: Colors.black.withValues(alpha: 0.3),
+                        //     blurRadius: 10,
+                        //     spreadRadius: 2,
+                        //   )
+                        // ],
                       ),
                       child: const CircleAvatar(
                         radius: 35,
-                        backgroundColor: Colors.white,
+                        backgroundColor: Colors.transparent,
                         child: Icon(
                           Icons.fingerprint,
                           size: 35,
@@ -486,32 +542,34 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 });
               },
               onSwipe: () {
-                print("On swipe");
+                //print(avm.getToda);
                 setState(() {
                   isSwiped = true;
                   isSwiping = false;
+                  //_performCheckInOut();
                 });
                 _waveController.stop();
                 
-                // Perform the actual check-in/out
+                //_Perform the actual check-in/ou
                 _performCheckInOut();
+                
               },
               child: Stack(
                 children: [
                   // Wave animation - only shows when swiping
                   if (isSwiping)
-                    AnimatedBuilder(
-                      animation: _waveController,
-                      builder: (context, child) {
-                        return CustomPaint(
-                          painter: SwipeWavePainter(
-                            animationValue: _waveController.value,
-                            color: Colors.white.withValues(alpha: 0.4),
-                          ),
-                          size: Size(double.infinity, height * 0.07),
-                        );
-                      },
-                    ),
+                    // AnimatedBuilder(
+                    //   animation: _waveController,
+                    //   builder: (context, child) {
+                    //     return CustomPaint(
+                    //       painter: SwipeWavePainter(
+                    //         animationValue: _waveController.value,
+                    //         color: Colors.white.withValues(alpha: 0.4),
+                    //       ),
+                    //       size: Size(double.infinity, height * 0.07),
+                    //     );
+                    //   },
+                    // ),
                   // Text
                   Center(
                     child: AnimatedSwitcher(

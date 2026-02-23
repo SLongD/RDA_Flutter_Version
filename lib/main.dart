@@ -1,17 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_start/Feature/MainScreen/Admin/admin_home_screen.dart';
-import 'package:flutter_start/LocationPermission/location_screen.dart';
 import 'package:flutter_start/ViewModel/attendance_view_model.dart';
+import 'package:flutter_start/ViewModel/auth_viewModel.dart';
 import 'package:flutter_start/ViewModel/leave_view_model.dart';
 import 'package:flutter_start/ViewModel/location_view_model.dart';
 import 'package:flutter_start/ViewModel/notification_view_model.dart';
 import 'package:flutter_start/ViewModel/over_time_view_model.dart';
 import 'package:flutter_start/ViewModel/permission_view_model.dart';
 import 'package:flutter_start/ViewModel/request_form_view_model.dart';
-import 'package:flutter_start/Feature/MainScreen/Student/home.dart';
+import 'package:flutter_start/service/Hive/hive_service.dart';
+
+import 'package:flutter_start/splash_screen.dart';
 import 'package:provider/provider.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await HiveService.init();
   runApp( MultiProvider(
     providers: [
       ChangeNotifierProvider(create: (_) => RequestFormViewModel()),
@@ -21,6 +24,7 @@ void main() {
       ChangeNotifierProvider(create: (_) => AttendanceViewModel()),
       ChangeNotifierProvider(create: (_) => LocationViewModel()),
       ChangeNotifierProvider(create: (_) => NotificationViewModel()),
+      ChangeNotifierProvider(create: (_) => AuthViewmodel()),
       ],
       child: const MyApp(),
     )
@@ -39,21 +43,7 @@ class MyApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,
       ),
-      //home: const SplashScreen(),
-      //home: const LoginScreen(),
-      //home: const LoginForm(),
-      //home: const Calenda(),
-      //home: LeaveRequestBottomSheet(),
-      
-      //home: HomeScreen(),
-      home: AdminHomeScreen(),
-      //home: LocationScreen(),
-      //home: DatePickLabel(),
-      //home: const OvertimeDetail(),
-      //  home: TestAPi(),
-      //home: AttendaceScreen(),
-      //home: RequestScreen(),
-      //home: Profile()
+      home: SplashScreen(),
     );
   }
 }

@@ -62,16 +62,16 @@ class AdminAttendanceCard extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        const CircleAvatar(
+                        CircleAvatar(
                           radius: 25,
-                          backgroundImage: AssetImage('assets/image_avarta.jpg'),
+                          backgroundImage: NetworkImage(attendanceModel?.user?.image?? "https://i.pinimg.com/736x/3d/71/4f/3d714ff27bc67039cfc70c4b28cac922.jpg"),
                         ),
                         const SizedBox(width: 12),
-                        const Column(
+                        Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Eang Kimlong',
+                              "${attendanceModel?.user?.firstName} ${attendanceModel?.user?.lastName}",
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
@@ -79,7 +79,7 @@ class AdminAttendanceCard extends StatelessWidget {
                               ),
                             ),
                             Text(
-                              'Trainee',
+                              attendanceModel?.user?.role?? "Student",
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,

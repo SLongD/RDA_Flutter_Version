@@ -1,11 +1,11 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_start/Model/Enum/request_status_color.dart';
-import 'package:flutter_start/Model/i_request_card_data.dart';
+import 'package:flutter_start/Model/leave_model.dart';
 import 'package:flutter_start/extensions/date_format_extension.dart';
 
 class AdminRequestCard extends StatelessWidget {
-  final IRequestCardData? requestData; 
+  final LeaveModel? requestData; 
 
   const AdminRequestCard({
     super.key,
@@ -41,11 +41,11 @@ class AdminRequestCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   CircleAvatar(
-                    backgroundImage: AssetImage('assets/sakuke.jpg'),
+                    backgroundImage: NetworkImage(requestData?.user?.image?? "https://i.pinimg.com/736x/3d/71/4f/3d714ff27bc67039cfc70c4b28cac922.jpg"),
                     radius: 30,
                   ),
                   const SizedBox(height: 5),
-                  Text('Kimlong', 
+                  Text(requestData?.user?.username?? "No NO", 
                     style: TextStyle(
                       color: Colors.black,
                       fontSize: 14,

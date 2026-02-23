@@ -74,5 +74,14 @@ extension DateFormatExtension on String {
     return '$hour12:$minuteStr $period';
   }
 
+  String toFormattedTimeString() {
+    try {
+      final dateTime = DateTime.parse(this).toLocal();
+      return DateFormat('hh:mm a').format(dateTime);
+    } catch (e) {
+      return this; // fallback if parsing fails
+    }
+  }
+
 }
 

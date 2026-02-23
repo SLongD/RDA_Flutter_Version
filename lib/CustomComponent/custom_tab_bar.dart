@@ -45,7 +45,7 @@ class CustomTabBarState extends State<CustomTabBar>
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.all(16),
+                padding: EdgeInsets.fromLTRB(16, 16, 16, 3),
                 child: Container(
                   padding: EdgeInsets.symmetric(horizontal: 2, vertical: 2),
                   decoration: BoxDecoration(

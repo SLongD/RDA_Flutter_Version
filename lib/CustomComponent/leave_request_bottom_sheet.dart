@@ -1,5 +1,8 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_start/Model/leave_model.dart';
+import 'package:flutter_start/ViewModel/auth_viewModel.dart';
 import 'package:flutter_start/ViewModel/leave_view_model.dart';
 import 'package:flutter_start/ViewModel/request_form_view_model.dart';
 import 'package:flutter_start/Widget/check_box_label.dart';
@@ -40,6 +43,14 @@ class _LeaveRequestBottomSheetState extends State<LeaveRequestBottomSheet> {
 
     return days == 1 ? '1 Day off' : '$days Days off';
   }
+
+  final authVM = AuthViewmodel();
+
+  String _generateId() {
+  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  final random = Random();
+  return List.generate(8, (index) => chars[random.nextInt(chars.length)]).join();
+}
 
 
   @override
@@ -210,19 +221,20 @@ class _LeaveRequestBottomSheetState extends State<LeaveRequestBottomSheet> {
                         SizedBox(
                           width: double.infinity,
                           child: ElevatedButton(
-                            onPressed: () {
+                            onPressed: () async {
                               // Handle submit
                               lvm.addLeave(
                                 LeaveModel(
-                                  id: '4', 
+                                  id: _generateId(), 
                                   name: "Leave Request", 
                                   description: vm.reasonController.text, 
                                   leaveType: "", 
                                   startDate: startDate?.toFormattedDate?? "No Date", 
                                   endDate: endDate?.toFormattedDate?? "No Date", 
-                                 totalDays: int.parse(_buildDurationText().substring(0, 1)),
+                                  totalDays: int.parse(_buildDurationText().substring(0, 1)),
                                   status: "Pending", 
                                   shift: vm.selectedShift?? "No Shift",
+                                  user: authVM.currentUser,
                                   createdAt: DateTime.now().toString(), 
                                   updatedAt: DateTime.now().toString(),
                                 )

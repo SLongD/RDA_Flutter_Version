@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_start/Feature/Request/Student/leave_tab.dart';
 import 'package:flutter_start/Model/Enum/request_status_color.dart';
 import 'package:flutter_start/Model/leave_model.dart';
+import 'package:flutter_start/ViewModel/auth_viewModel.dart';
 import 'package:flutter_start/ViewModel/leave_view_model.dart';
 import 'package:flutter_start/ViewModel/request_form_view_model.dart';
 import 'package:flutter_start/Widget/check_box_label.dart';
@@ -18,6 +19,7 @@ class LeaveDetail extends StatefulWidget {
   @override
   State<StatefulWidget> createState() => _LeaveDetail();
 }
+
 class _LeaveDetail extends State<LeaveDetail> {
 
   bool isEdit = false;
@@ -27,10 +29,16 @@ class _LeaveDetail extends State<LeaveDetail> {
   DateTime? startDate;
   DateTime? endDate;
 
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<AuthViewmodel>().loadCurrentUser();
+    });
   }
+
+
 
   String _buildDurationText() {
     if (startDate == null || endDate == null) {
@@ -46,10 +54,11 @@ class _LeaveDetail extends State<LeaveDetail> {
   }
 
 
+
   @override
   Widget build(BuildContext context) {
     RequestStatusColor colorStatus = RequestStatusColor.fromStatus(widget.detailData?.status);
-
+    final authVM = context.watch<AuthViewmodel>();
     return Consumer2<RequestFormViewModel, LeaveViewModel>(builder: (context, vm, lvm, child){
       return LayoutBuilder(builder: (context, constraints) {
 
@@ -161,7 +170,7 @@ class _LeaveDetail extends State<LeaveDetail> {
                     children: [
                       CircleAvatar(
                         radius: 30,
-                        backgroundImage: AssetImage('assets/luffy_gear5.png'),
+                        backgroundImage: NetworkImage(authVM.currentUser?.image?? "https://i.pinimg.com/736x/3d/71/4f/3d714ff27bc67039cfc70c4b28cac922.jpg"),
                       ),
                       SizedBox(width: 10),
                       Column(
@@ -173,7 +182,7 @@ class _LeaveDetail extends State<LeaveDetail> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                "Eang Kimlong",
+                                "${authVM.currentUser?.firstName?? " "} ${authVM.currentUser?.lastName?? " "}",
                                 style: TextStyle(
                                     fontWeight: FontWeight.bold, fontSize: 16),
                               ),
@@ -349,6 +358,7 @@ class _LeaveDetail extends State<LeaveDetail> {
                                     totalDays: int.parse(_buildDurationText().substring(0, 1)),
                                     status: "Pending", 
                                     shift: vm.selectedShift?? "No Shift",
+                                    user: authVM.currentUser,
                                     createdAt: DateTime.now().toString(), 
                                     updatedAt: DateTime.now().toString(),
                                   )

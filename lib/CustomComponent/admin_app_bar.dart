@@ -1,5 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_start/Notification/notification_view.dart';
+import 'package:flutter_start/ViewModel/auth_viewModel.dart';
 import 'package:flutter_start/ViewModel/notification_view_model.dart';
 import 'package:flutter_start/calenda.dart';
 import 'package:provider/provider.dart';
@@ -26,6 +29,7 @@ class AdminAppBar extends StatelessWidget {
     final weekDates = getCurrentWeekDates();
     final today = DateTime.now();
     final notivm = context.watch<NotificationViewModel>();
+    final currentUserVM = context.watch<AuthViewmodel>();
 
     return Container(
       color: Colors.grey.shade200,
@@ -39,16 +43,16 @@ class AdminAppBar extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: Row(
                 children: [
-                  Image(
-                    image: AssetImage('assets/hrd 2.png',
-                    ),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(30),
+                    child: _buildProfileImage(currentUserVM.currentUser?.image),
                   ),
                   const SizedBox(width: 12),
-                  const Column(
+                  Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Welcome back, admin',
+                        'Welcome back, ${currentUserVM.currentUser?.firstName ?? ''}.',
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
@@ -73,9 +77,10 @@ class AdminAppBar extends StatelessWidget {
                         icon: const Icon(Icons.notifications),
                         onPressed: () {
                           Navigator.push(
-                            context, 
-                            MaterialPageRoute(builder: (context) => const NotificationView())
-                          );
+                              context,
+                              MaterialPageRoute(
+                                  builder: (context) =>
+                                      const NotificationView()));
                         },
                       ),
                       // Overlay widget (badge)
@@ -108,16 +113,14 @@ class AdminAppBar extends StatelessWidget {
                 ],
               ),
             ),
-
             SizedBox(height: 10),
-        
             Container(
               color: Colors.transparent,
-              height: 80, 
+              height: 80,
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.start, 
+                  mainAxisAlignment: MainAxisAlignment.start,
                   children: weekDates.map((date) {
                     final isToday = date.year == today.year &&
                         date.month == today.month &&
@@ -136,5 +139,23 @@ class AdminAppBar extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Widget _buildProfileImage(String? imagePath) {
+    final fallback =
+        "https://i.pinimg.com/736x/3d/71/4f/3d714ff27bc67039cfc70c4b28cac922.jpg";
+
+    if (imagePath == null || imagePath.isEmpty || imagePath == 'null') {
+      return Image.network(fallback, width: 60, height: 60, fit: BoxFit.cover);
+    }
+
+    if (imagePath.startsWith('http')) {
+      // Network image
+      return Image.network(imagePath, width: 60, height: 60, fit: BoxFit.cover);
+    }
+
+    // Local file from image picker
+    return Image.file(File(imagePath),
+        width: 60, height: 60, fit: BoxFit.cover);
   }
 }

@@ -5,11 +5,7 @@ import 'package:flutter_start/Model/leave_model.dart';
 import 'package:flutter_start/ViewModel/leave_view_model.dart';
 import 'package:flutter_start/ViewModel/request_form_view_model.dart';
 import 'package:flutter_start/Widget/approve_button.dart';
-import 'package:flutter_start/Widget/check_box_label.dart';
-import 'package:flutter_start/Widget/date_pick_label.dart';
 import 'package:flutter_start/Widget/field_label.dart';
-import 'package:flutter_start/Widget/text_field_label.dart';
-import 'package:flutter_start/extensions/date_time_extension.dart';
 import 'package:provider/provider.dart';
 
 class AdminLeaveDetail extends StatefulWidget {
@@ -167,7 +163,8 @@ class _LeaveDetail extends State<AdminLeaveDetail> {
                     children: [
                       CircleAvatar(
                         radius: 30,
-                        backgroundImage: AssetImage('assets/luffy_gear5.png'),
+                        backgroundImage: NetworkImage(widget.detailData?.user?.image?? "https://i.pinimg.com/736x/3d/71/4f/3d714ff27bc67039cfc70c4b28cac922.jpg")
+                        ,
                       ),
                       SizedBox(width: 10),
                       Column(
@@ -179,9 +176,11 @@ class _LeaveDetail extends State<AdminLeaveDetail> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                "Eang Kimlong",
-                                style: TextStyle(
-                                    fontWeight: FontWeight.bold, fontSize: 16),
+                                "${widget.detailData?.user?.firstName ?? ""} ${widget.detailData?.user?.lastName ?? ""}",
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold, 
+                                  fontSize: 16,
+                                ),
                               ),
                               SizedBox(width: 145),
                               Container(
@@ -204,7 +203,7 @@ class _LeaveDetail extends State<AdminLeaveDetail> {
                             ],
                           ),
                           Text(
-                            "ean004@gmail.com",
+                            widget.detailData?.user?.email?? "",
                             style: TextStyle(fontSize: 12, color: Colors.grey),
                           )
                         ],
@@ -281,13 +280,25 @@ class _LeaveDetail extends State<AdminLeaveDetail> {
                   const SizedBox(height: 20),
                   Row(
                     children: [
-                      ApproveButton(width: screenWidth * 0.43),
+                      ApproveButton(
+                        onTap: (){
+                          setState(() {
+                            lvm.updateStatus(widget.detailData?.id?? "No", "Approved");
+                          });
+                        },
+                        width: screenWidth * 0.43),
                       SizedBox(width: screenWidth * 0.14 - 32),
                       ApproveButton(
                           title: "Reject",
+                          onTap: (){
+                          setState(() {
+                              lvm.updateStatus(widget.detailData?.id?? "No", "Rejected");
+                            });
+                          },
                           backgroundColor: Colors.red,
                           icon: Icons.close,
                           width: screenWidth * 0.43),
+                          
                     ],
                   ),
                 ],

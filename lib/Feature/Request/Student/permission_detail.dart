@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_start/Feature/Request/Student/permission_tab.dart';
 import 'package:flutter_start/Model/Enum/request_status_color.dart';
 import 'package:flutter_start/Model/permission_model.dart';
+import 'package:flutter_start/ViewModel/auth_viewModel.dart';
 import 'package:flutter_start/ViewModel/permission_view_model.dart';
 import 'package:flutter_start/ViewModel/request_form_view_model.dart';
 import 'package:flutter_start/Widget/category_label.dart';
@@ -21,6 +22,7 @@ class PermissionDetail extends StatefulWidget {
 
   @override
   State<StatefulWidget> createState() => _PermissionDetail();
+  
 }
 
 class _PermissionDetail extends State<PermissionDetail> {
@@ -31,12 +33,16 @@ class _PermissionDetail extends State<PermissionDetail> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<AuthViewmodel>().loadCurrentUser();
+    });
   }
+
 
   @override
   Widget build(BuildContext context) {
-    RequestStatusColor colorStatus =
-        RequestStatusColor.fromStatus(widget.detailData?.status);
+    RequestStatusColor colorStatus = RequestStatusColor.fromStatus(widget.detailData?.status);
+    final authVM = context.watch<AuthViewmodel>();
     return Consumer2<RequestFormViewModel, PermissionViewModel>(
         builder: (context, vm, pvm, child) {
       return LayoutBuilder(builder: (context, constraints) {
@@ -151,8 +157,8 @@ class _PermissionDetail extends State<PermissionDetail> {
                         children: [
                           CircleAvatar(
                             radius: 30,
-                            backgroundImage:
-                                AssetImage('assets/luffy_gear5.png'),
+                          backgroundImage: NetworkImage(authVM.currentUser?.image?? "https://i.pinimg.com/736x/3d/71/4f/3d714ff27bc67039cfc70c4b28cac922.jpg"),
+
                           ),
                           SizedBox(width: 10),
                           Column(
@@ -164,7 +170,7 @@ class _PermissionDetail extends State<PermissionDetail> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    "Eang Kimlong",
+                                    "${authVM.currentUser?.firstName?? " "} ${authVM.currentUser?.lastName?? " "}",
                                     style: TextStyle(
                                         fontWeight: FontWeight.bold,
                                         fontSize: 16),
@@ -191,7 +197,7 @@ class _PermissionDetail extends State<PermissionDetail> {
                                 ],
                               ),
                               Text(
-                                "ean004@gmail.com",
+                                authVM.currentUser?.email?? "No mail",
                                 style:
                                     TextStyle(fontSize: 12, color: Colors.grey),
                               )
@@ -380,6 +386,7 @@ class _PermissionDetail extends State<PermissionDetail> {
                                                     "No Time",
                                             shift:
                                                 vm.selectedShift ?? "Morning",
+                                            user: authVM.currentUser,
                                             createdAt:
                                                 DateTime.now().toString(),
                                             updatedAt:

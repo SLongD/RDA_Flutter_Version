@@ -1,21 +1,21 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_start/Model/Enum/request_status_color.dart';
-import 'package:flutter_start/Model/i_request_card_data.dart';
+import 'package:flutter_start/Model/overtime_model.dart';
 import 'package:flutter_start/extensions/date_format_extension.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 class StudentOvertimeCard extends StatelessWidget {
-  final IRequestCardData? requestData; 
+  final OvertimeModel? requestData;
 
   const StudentOvertimeCard({
     super.key,
     this.requestData,
-  }) ;
-  
+  });
+
   @override
   Widget build(BuildContext context) {
-    RequestStatusColor colorStatus = RequestStatusColor.fromStatus(requestData?.status);
+    RequestStatusColor colorStatus =
+        RequestStatusColor.fromStatus(requestData?.status);
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 8),
       decoration: BoxDecoration(
@@ -23,7 +23,7 @@ class StudentOvertimeCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha:  0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -42,7 +42,8 @@ class StudentOvertimeCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   CircleAvatar(
-                    backgroundImage: AssetImage('assets/sakuke.jpg'),
+                    backgroundImage: NetworkImage(requestData?.user?.image ??
+                        "https://i.pinimg.com/736x/3d/71/4f/3d714ff27bc67039cfc70c4b28cac922.jpg"),
                     radius: 35,
                   ),
                   const SizedBox(height: 5),
@@ -56,10 +57,9 @@ class StudentOvertimeCard extends StatelessWidget {
               margin: EdgeInsets.symmetric(vertical: 16),
               width: 4,
               decoration: BoxDecoration(
-                color: colorStatus.getStatusColor(),
-                borderRadius: BorderRadius.circular(16)
-              ),
-            ),     
+                  color: colorStatus.getStatusColor(),
+                  borderRadius: BorderRadius.circular(16)),
+            ),
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.all(16),
@@ -72,13 +72,14 @@ class StudentOvertimeCard extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            requestData?.name ?? 'Kimlong',
+                            requestData?.user?.username ?? "Kimlong",
                             style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
                               color: Colors.black87,
                             ),
                             maxLines: 1,
+                            softWrap: true,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
@@ -87,57 +88,68 @@ class StudentOvertimeCard extends StatelessWidget {
                     const SizedBox(height: 15),
                     Row(
                       children: [
-                        Icon(LucideIcons.scrollText,
-                        color: Colors.grey,
+                        Icon(
+                          LucideIcons.scrollText,
+                          color: Colors.grey,
                         ),
                         const SizedBox(width: 10),
-                        Text(
-                          requestData?.description ?? 'No description',
-                          style: const TextStyle(
-                            fontSize: 14,
-                            color: Colors.grey,
+                        Expanded(
+                          child: Text(
+                            requestData?.description ?? 'No description',
+                            style: const TextStyle(
+                              fontSize: 14,
+                              color: Colors.grey,
+                            ),
+                            maxLines: 1,
+                            softWrap: true,
+                            overflow: TextOverflow.visible,
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                        )
                       ],
                     ),
                     const SizedBox(height: 15),
                     Row(
                       children: [
-                        Row(
-                          children: [
-                            const Icon(LucideIcons.calendarCheck, size: 20, color: Colors.blue),
-                            const SizedBox(width: 4),
-                            Text(
-                              (requestData?.requestDate ?? '2025-10-26').toFormattedStringDate(),
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: Colors.blue,
+                        Expanded(
+                          child: Row(
+                            children: [
+                              const Icon(LucideIcons.calendarCheck,
+                                  size: 20, color: Colors.blue),
+                              const SizedBox(width: 4),
+                              Expanded(
+                                child: Text(
+                                  (requestData?.requestDate ?? '2025-10-26')
+                                      .toFormattedStringDate(),
+                                  style: const TextStyle(
+                                      fontSize: 12, color: Colors.blue),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.visible,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                         const SizedBox(width: 15),
-                        Row(
-                          children: [
-                            Row(
-                              children: [
-                                const Icon(LucideIcons.alarmClock, size: 20, color: Colors.blue),
-                                const SizedBox(width: 4),
-                                Text(
+                        Expanded(
+                          child: Row(
+                            children: [
+                              const Icon(LucideIcons.alarmClock,
+                                  size: 20, color: Colors.blue),
+                              const SizedBox(width: 4),
+                              Expanded(
+                                child: Text(
                                   requestData?.requestTime ?? '09:00 AM',
                                   style: const TextStyle(
-                                    fontSize: 12,
-                                    color: Colors.blue,
-                                  ),
+                                      fontSize: 12, color: Colors.blue),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.visible,
                                 ),
-                              ],
-                            ),
-                          ],
-                        )
+                              ),
+                            ],
+                          ),
+                        ),
                       ],
-                    ),
+                    )
                   ],
                 ),
               ),

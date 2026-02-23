@@ -1,45 +1,77 @@
+import 'package:flutter_start/Model/user_model.dart';
+import 'package:hive/hive.dart';
 
+part 'attendance_model.g.dart';
 
-class AttendanceModel {
+@HiveType(typeId: 4)
+class AttendanceModel extends HiveObject {
+  @HiveField(0)
   final String? id;
+
+  @HiveField(1)
   final String? attendanceDate;
+
+  @HiveField(2)
   final String? status;
+
+  @HiveField(3)
   final String? checkInTime;
+
+  @HiveField(4)
   final String? checkOutTime;
+
+  @HiveField(5)
+  final UserModel? user;
+
+  @HiveField(6)
   final String? createAt;
+
+  @HiveField(7)
   final String? updateAt;
 
-  const AttendanceModel({
+  AttendanceModel({
     this.id,
     this.attendanceDate,
     this.status,
     this.checkInTime,
     this.checkOutTime,
+    this.user,
     this.createAt,
     this.updateAt,
   });
 
+  AttendanceModel copyWith({
+    String? id,
+    String? attendanceDate,
+    String? status,
+    String? checkInTime,
+    String? checkOutTime,
+    UserModel? user,
+    String? createAt,
+    String? updateAt,
+  }) {
+    return AttendanceModel(
+      id: id ?? this.id,
+      attendanceDate: attendanceDate ?? this.attendanceDate,
+      status: status ?? this.status,
+      checkInTime: checkInTime ?? this.checkInTime,
+      checkOutTime: checkOutTime ?? this.checkOutTime,
+      user: user ?? this.user,
+      createAt: createAt ?? this.createAt,
+      updateAt: updateAt ?? this.updateAt,
+    );
+  }
+
   factory AttendanceModel.fromJson(Map<String, dynamic> json) {
-    return switch (json) {
-      {
-        'id': String? id,
-        'attendanceDate': String? attendanceDate,
-        'status': String? status,
-        'checkInTime': String? checkInTime,
-        'checkOutTime': String? checkOutTime,
-        'createAt': String? createAt,
-        'updateAt': String? updateAt,
-      } =>
-        AttendanceModel(
-          id: id,
-          attendanceDate: attendanceDate,
-          status: status,
-          checkInTime: checkInTime,
-          checkOutTime: checkOutTime,
-          createAt: createAt,
-          updateAt: updateAt
-        ),
-      _ => throw const FormatException('Failed to load attendance.'),
-    };
+    return AttendanceModel(
+      id: json['id']?.toString(),
+      attendanceDate: json['attendanceDate']?.toString(),
+      status: json['status']?.toString(),
+      checkInTime: json['checkInTime']?.toString(),
+      checkOutTime: json['checkOutTime']?.toString(),
+      user: json['user']?? [],
+      createAt: json['createAt']?.toString(),
+      updateAt: json['updateAt']?.toString(),
+    );
   }
 }

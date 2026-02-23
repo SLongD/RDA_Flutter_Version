@@ -1,6 +1,9 @@
 
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_start/Model/overtime_model.dart';
+import 'package:flutter_start/ViewModel/auth_viewModel.dart';
 import 'package:flutter_start/ViewModel/over_time_view_model.dart';
 import 'package:flutter_start/ViewModel/request_form_view_model.dart';
 import 'package:flutter_start/Widget/date_pick_label.dart';
@@ -54,7 +57,14 @@ class _OverTimeRequestBottomsheet extends State<OverTimeRequestBottomsheet> {
     return '$hours Hours $minutes Minutes';
   }
 }
+  
+  final authVM = AuthViewmodel();
 
+  String _generateId() {
+    const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+    final random = Random();
+    return List.generate(8, (index) => chars[random.nextInt(chars.length)]).join();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -205,7 +215,7 @@ class _OverTimeRequestBottomsheet extends State<OverTimeRequestBottomsheet> {
                             // Handle submit
                             ovm.addOvertime(
                               OvertimeModel(
-                                id: "0T06", 
+                                id: _generateId(), 
                                 name: "Overtime Request", 
                                 description: reasonController.text, 
                                 requestDate: date?.toFormattedDate?? "No Date", 
@@ -213,6 +223,7 @@ class _OverTimeRequestBottomsheet extends State<OverTimeRequestBottomsheet> {
                                 startTime: startTime?.toFormattedTime?? "No Time", 
                                 endTime: endTime?.toFormattedTime?? "No Time", 
                                 duration: _buildDurationText(), 
+                                user: authVM.currentUser,
                                 createdAt: DateTime.now().toString(), 
                                 updatedAt: DateTime.now().toString(),
                               ),

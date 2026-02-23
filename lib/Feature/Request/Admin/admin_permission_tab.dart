@@ -3,9 +3,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_start/Feature/Request/Admin/admin_permission_detail.dart';
 import 'package:flutter_start/ViewModel/permission_view_model.dart';
+import 'package:flutter_start/Widget/admin_permission_request_card.dart';
 import 'package:flutter_start/Widget/admin_request_card.dart';
-import 'package:flutter_start/Widget/request_card.dart';
-import 'package:flutter_start/Feature/Request/Student/permission_detail.dart';
+
 import 'package:provider/provider.dart';
 
 class AdminPermissionTab extends StatelessWidget {
@@ -32,7 +32,7 @@ class AdminPermissionTab extends StatelessWidget {
                   ),
                 );
               },
-              child: AdminRequestCard(
+              child: AdminPermissionRequestCard(
                 requestData: vmp.permissionData[index],
               ),
             );

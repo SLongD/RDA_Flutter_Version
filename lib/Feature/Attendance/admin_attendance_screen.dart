@@ -15,13 +15,23 @@ class _AdminAttendanceScreen extends State<AdminAttendanceScreen> {
   TextEditingController searchController = TextEditingController();
   String searchQuery = '';
   final avm = AttendanceViewModel();
+  @override
+  void initState() {
+    super.initState();
+    _initLoad();
+  }
+
+Future<void> _initLoad() async {
+  await avm.loadAttendance();
+  setState(() {}); // 🔥 force rebuild after data loads
+}
 
   List<AttendanceModel> _getFilteredData() {
     if (searchQuery.isEmpty) {
       return avm.attendanceData;
     }
     return avm.attendanceData.where((attendance) {
-      final name = attendance.attendanceDate?.toLowerCase() ?? '';
+      final name = attendance.user?.username.toLowerCase() ?? '';
       final status = attendance.status?.toLowerCase() ?? '';
       final date = attendance.attendanceDate?.toLowerCase() ?? '';
       return name.contains(searchQuery) ||
@@ -31,14 +41,14 @@ class _AdminAttendanceScreen extends State<AdminAttendanceScreen> {
   }
 
   void _toggleStatus(AttendanceModel attendance) {
-    setState(() {
-      // final currentStatus = attendance.status?.toLowerCase();
-      // if (currentStatus == 'checkin') {
-      //   attendance.status = 'checkout';
-      // } else {
-      //   attendance.status = 'checkin';
-      // }
-    });
+    final currentStatus = attendance.status;
+
+    final newStatus =
+        currentStatus == 'CheckedIn' ? 'CheckedOut' : 'CheckedIn';
+
+    avm.changeStatus(attendance.id??"", "Present");
+
+    setState(() {});
   }
 
   void _showStatusChangedSnackbar(AttendanceModel attendance) {
@@ -63,7 +73,7 @@ class _AdminAttendanceScreen extends State<AdminAttendanceScreen> {
           ],
         ),
         backgroundColor:
-            newStatus.toLowerCase() == 'checkin' ? Colors.green : Colors.orange,
+            newStatus.toLowerCase() == 'checkin' ? Colors.blue : Colors.red,
         duration: const Duration(seconds: 2),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -75,26 +85,21 @@ class _AdminAttendanceScreen extends State<AdminAttendanceScreen> {
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 15),
       decoration: BoxDecoration(
-        color: isCheckIn ? Colors.green.shade400 : Colors.orange.shade400,
-        borderRadius: BorderRadius.circular(12),
+        color: isCheckIn ? Colors.blue : Colors.red,
+        borderRadius: BorderRadius.circular(16),
       ),
       alignment: isCheckIn ? Alignment.centerLeft : Alignment.centerRight,
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
-            isCheckIn ? Icons.login : Icons.logout,
-            color: Colors.white,
-            size: 28,
-          ),
           const SizedBox(height: 4),
           Text(
             isCheckIn ? 'Check In' : 'Check Out',
             style: const TextStyle(
               color: Colors.white,
               fontWeight: FontWeight.bold,
-              fontSize: 12,
+              fontSize: 18,
             ),
           ),
         ],
@@ -178,21 +183,7 @@ class _AdminAttendanceScreen extends State<AdminAttendanceScreen> {
                             fontSize: 18,
                           ),
                         ),
-                        // Swipe hint
-                        // Row(
-                        //   children: [
-                        //     Icon(Icons.swipe, size: 14, color: Colors.grey.shade500),
-                        //     const SizedBox(width: 4),
-                        //     Text(
-                        //       'Swipe to change status',
-                        //       style: TextStyle(
-                        //         fontSize: 11,
-                        //         color: Colors.grey.shade500,
-                        //         fontStyle: FontStyle.italic,
-                        //       ),
-                        //     ),
-                        //   ],
-                        // ),
+                        
                       ],
                     ),
                     const SizedBox(height: 10),
@@ -215,6 +206,13 @@ class _AdminAttendanceScreen extends State<AdminAttendanceScreen> {
                             // Swipe left → set to Check Out (orange)
                             secondaryBackground:
                                 _buildSwipeBackground(isCheckIn: false),
+
+                            //width dissmisThread
+                            dismissThresholds: const {
+                              DismissDirection.startToEnd: 0.2,
+                              DismissDirection.endToStart: 0.2,
+                            },
+
                             // Confirm before acting (optional threshold control)
                             confirmDismiss: (direction) async {
                               if (direction ==
@@ -236,7 +234,7 @@ class _AdminAttendanceScreen extends State<AdminAttendanceScreen> {
                             },
                             child: Padding(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 0, vertical: 5),
+                                  horizontal: 0, vertical: 6),
                               child: AdminAttendanceCard(
                                 attendanceModel: attendance,
                               ),

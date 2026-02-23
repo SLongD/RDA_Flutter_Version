@@ -29,7 +29,7 @@ class AdminLeaveTab extends StatelessWidget {
                   context,
                   MaterialPageRoute(
                     builder: (context) =>
-                        AdminLeaveDetail(),
+                        AdminLeaveDetail(detailData: lv.leaveData[index]),
                   ),
                 );
               },

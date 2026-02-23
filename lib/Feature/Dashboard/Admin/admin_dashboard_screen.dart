@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_start/CustomComponent/admin_app_bar.dart';
 import 'package:flutter_start/CustomComponent/admin_creadit_attendance_chart.dart';
 import 'package:flutter_start/CustomComponent/admin_line_chart.dart';
-import 'package:flutter_start/CustomComponent/app_bar_component.dart';
 import 'package:flutter_start/CustomComponent/guage_chart.dart';
 import 'package:flutter_start/ViewModel/attendance_view_model.dart';
+import 'package:flutter_start/ViewModel/permission_view_model.dart';
 import 'package:flutter_start/Widget/admin_permission_card.dart';
 import 'package:provider/provider.dart';
 
@@ -18,10 +19,6 @@ class _AdminDashboardScreen extends State<AdminDashboardScreen>
     with SingleTickerProviderStateMixin {
   late AnimationController _waveController;
 
-  final List<Map<String, dynamic>> _permissions = List.generate(
-    5,
-    (i) => {'id': i, 'name': 'Student ${i + 1}'},
-  );
 
   @override
   void initState() {
@@ -30,6 +27,9 @@ class _AdminDashboardScreen extends State<AdminDashboardScreen>
       vsync: this,
       duration: const Duration(milliseconds: 1500),
     );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<PermissionViewModel>().loadPermissions();
+    });
   }
 
   @override
@@ -40,13 +40,13 @@ class _AdminDashboardScreen extends State<AdminDashboardScreen>
 
   @override
   Widget build(BuildContext context) {
-    final avm = context.watch<AttendanceViewModel>();
+    final pvm = context.watch<PermissionViewModel>();
     const double staffRowHeight = 220;
 
     // ✅ Column wraps AppBar + scrollable body
     return Column(
       children: [
-        const AppBarComponent(),
+        const AdminAppBar(),
         Expanded(
           // ✅ Expanded is now directly inside Column — valid
           child: ColoredBox(
@@ -191,9 +191,9 @@ class _AdminDashboardScreen extends State<AdminDashboardScreen>
                     delegate: SliverChildBuilderDelegate(
                       (context, index) => Padding(
                         padding: const EdgeInsets.only(bottom: 10),
-                        child: AdminPermissionCard(),
+                        child: AdminPermissionCard(permissionModel: pvm.permissionData[index],),
                       ),
-                      childCount: _permissions.length,
+                      childCount: pvm.permissionData.length,
                     ),
                   ),
                 ),
