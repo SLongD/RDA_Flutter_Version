@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_start/Feature/MainScreen/Admin/admin_home_screen.dart';
 import 'package:flutter_start/Feature/MainScreen/Student/home.dart';
-import 'package:flutter_start/Login/login_form.dart';
 import 'package:flutter_start/Login/loging_screen.dart';
 import 'package:flutter_start/service/Hive/hive_service.dart';
 
@@ -42,7 +41,7 @@ class SplashScreenState extends State<SplashScreen> {
     } else {
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (_) => const LoginForm()),
+        MaterialPageRoute(builder: (_) => const LoginScreen()),
       );
     }
   }

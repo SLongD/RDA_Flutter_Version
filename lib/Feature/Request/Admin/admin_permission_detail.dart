@@ -1,17 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_start/Feature/Request/Student/permission_tab.dart';
 import 'package:flutter_start/Model/Enum/request_status_color.dart';
 import 'package:flutter_start/Model/permission_model.dart';
 import 'package:flutter_start/ViewModel/permission_view_model.dart';
 import 'package:flutter_start/ViewModel/request_form_view_model.dart';
 import 'package:flutter_start/Widget/approve_button.dart';
-import 'package:flutter_start/Widget/category_label.dart';
-import 'package:flutter_start/Widget/check_box_label.dart';
-import 'package:flutter_start/Widget/date_pick_label.dart';
 import 'package:flutter_start/Widget/field_label.dart';
-import 'package:flutter_start/Widget/text_field_label.dart';
-import 'package:flutter_start/Widget/time_pick_label.dart';
-import 'package:flutter_start/extensions/date_time_extension.dart';
+import 'package:flutter_start/Widget/profile_image.dart';
 import 'package:provider/provider.dart';
 
 class AdminPermissionDetail extends StatefulWidget {
@@ -58,12 +52,7 @@ class _AdminPermissionDetail extends State<AdminPermissionDetail> {
                     children: [
                       Row(
                         children: [
-                          CircleAvatar(
-                            radius: 30,
-                            backgroundImage: NetworkImage(widget
-                                    .detailData?.user?.image ??
-                                "https://i.pinimg.com/736x/3d/71/4f/3d714ff27bc67039cfc70c4b28cac922.jpg"),
-                          ),
+                          ProfileImage(imagePath: widget.detailData?.user?.image),
                           SizedBox(width: 10),
                           Column(
                             mainAxisAlignment: MainAxisAlignment.start,
@@ -80,7 +69,7 @@ class _AdminPermissionDetail extends State<AdminPermissionDetail> {
                                       fontSize: 16,
                                     ),
                                   ),
-                                  SizedBox(width: 145),
+                                  SizedBox(width: 180),
                                   Container(
                                     padding: EdgeInsets.symmetric(
                                         horizontal: 10, vertical: 5),
@@ -191,6 +180,7 @@ class _AdminPermissionDetail extends State<AdminPermissionDetail> {
                                       widget.detailData?.id ?? "No",
                                       "Approved");
                                 });
+                                Navigator.pop(context);
                               },
                               width: screenWidth * 0.43),
                           SizedBox(width: screenWidth * 0.14 - 32),
@@ -202,6 +192,7 @@ class _AdminPermissionDetail extends State<AdminPermissionDetail> {
                                       widget.detailData?.id ?? "No",
                                       "Approved");
                                 });
+                                Navigator.pop(context);
                               },
                               backgroundColor: Colors.red,
                               icon: Icons.close,

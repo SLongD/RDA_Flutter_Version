@@ -44,7 +44,7 @@ class _AdminSettingScreen extends State<AdminSettingScreen> {
   Widget build(BuildContext context) {
     return LayoutBuilder(
         builder: (BuildContext context, BoxConstraints constraints) {
-      var maxHeight = constraints.maxHeight;
+      //var maxHeight = constraints.maxHeight;
       var maxWidth = constraints.maxWidth;
       return Scaffold(
         backgroundColor: Colors.grey.shade100,

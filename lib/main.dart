@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_start/ViewModel/attendance_view_model.dart';
-import 'package:flutter_start/ViewModel/auth_viewModel.dart';
+import 'package:flutter_start/ViewModel/auth_view_model.dart';
 import 'package:flutter_start/ViewModel/leave_view_model.dart';
 import 'package:flutter_start/ViewModel/location_view_model.dart';
 import 'package:flutter_start/ViewModel/notification_view_model.dart';
@@ -34,7 +34,6 @@ void main() async {
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return MaterialApp(

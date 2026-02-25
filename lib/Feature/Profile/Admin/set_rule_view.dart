@@ -11,9 +11,9 @@ class _SetRuleView extends State<SetRuleView> {
   bool isPermissionRule = false;
   bool isAttendanceRule = false;
 
-  final _OverTimeTextController = TextEditingController();
-  final _AttendanceTextController = TextEditingController();
-  final _PermissionTextController = TextEditingController();
+  final _overTimeTextController = TextEditingController();
+  final _attendanceTextController = TextEditingController();
+  final _permissionTextController = TextEditingController();
 
   @override
   void initState() {
@@ -59,7 +59,7 @@ class _SetRuleView extends State<SetRuleView> {
                             fontWeight: FontWeight.w400
                           ),
                         ),
-                        _buildTextEditBoxLabel(_OverTimeTextController),
+                        _buildTextEditBoxLabel(_overTimeTextController),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.end,
                           crossAxisAlignment: CrossAxisAlignment.end,
@@ -103,7 +103,7 @@ class _SetRuleView extends State<SetRuleView> {
                             fontWeight: FontWeight.w400
                           ),
                         ),
-                        _buildTextEditBoxLabel(_AttendanceTextController),
+                        _buildTextEditBoxLabel(_attendanceTextController),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.end,
                           crossAxisAlignment: CrossAxisAlignment.end,
@@ -147,7 +147,7 @@ class _SetRuleView extends State<SetRuleView> {
                             fontWeight: FontWeight.w400
                           ),
                         ),
-                        _buildTextEditBoxLabel(_PermissionTextController),
+                        _buildTextEditBoxLabel(_permissionTextController),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.end,
                           crossAxisAlignment: CrossAxisAlignment.end,

@@ -25,6 +25,7 @@ class _LocationScreenState extends State<LocationScreen> {
   bool _isLoading = false;
   double? _distanceToTracking;
   bool? _isWithinRadius;
+  String? _successMessage;
 
   final raduisLocation = LocationViewModel();
   @override
@@ -33,7 +34,6 @@ class _LocationScreenState extends State<LocationScreen> {
     _trackingLngController.dispose();
     super.dispose();
   }
-
 
   Future<void> _refreshCurrentLocation() async {
     setState(() {
@@ -97,19 +97,22 @@ class _LocationScreenState extends State<LocationScreen> {
     if (lat == null || lng == null) {
       setState(() {
         _errorMessage = 'Enter valid latitude and longitude.';
+        _successMessage = null; // clear success
       });
       return;
     }
 
-    if (radius == 0.0 || radius <= 0) {
+    if (radius <= 0) {
       setState(() {
         _errorMessage = 'Enter a valid radius (meters) greater than 0.';
+        _successMessage = null;
       });
       return;
     }
 
     setState(() {
       _errorMessage = null;
+      _successMessage = null;
       _isLoading = true;
     });
 
@@ -122,14 +125,42 @@ class _LocationScreenState extends State<LocationScreen> {
     try {
       final canCheckIn = await _locationService.canCheckIn();
       final distance = await _locationService.getDistanceToTrackingLocation();
+
+      if (!mounted) return;
+
       setState(() {
         _distanceToTracking = distance;
         _isWithinRadius = canCheckIn;
         _isLoading = false;
+
+        if (canCheckIn) {
+          _successMessage = 'Location set successfully! You are within radius.';
+        } else {
+          _successMessage =
+              'Location set successfully! But you are outside radius.';
+        }
+        
+        if (!mounted) return;
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(_successMessage!),
+            backgroundColor: Colors.green,
+            duration: const Duration(seconds: 2),
+            behavior: SnackBarBehavior.floating,
+            margin: const EdgeInsets.all(16),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          ),
+        );
+
+        _successMessage = null;
       });
     } catch (e) {
+      if (!mounted) return;
+
       setState(() {
         _errorMessage = e.toString().replaceFirst('Exception: ', '');
+        _successMessage = null;
         _isLoading = false;
         _distanceToTracking = null;
         _isWithinRadius = null;
@@ -161,6 +192,28 @@ class _LocationScreenState extends State<LocationScreen> {
               const SizedBox(height: 16),
               _buildError(),
             ],
+            // if (_successMessage != null) ...[
+            //   const SizedBox(height: 16),
+            //   Card(
+            //     color: Colors.green.shade100,
+            //     child: Padding(
+            //       padding: const EdgeInsets.all(12),
+            //       child: Row(
+            //         children: [
+            //           const Icon(Icons.check_circle, color: Colors.green),
+            //           const SizedBox(width: 12),
+            //           Expanded(
+            //             child: Text(
+            //               _successMessage!,
+            //               style: const TextStyle(
+            //                   color: Colors.green, fontWeight: FontWeight.w500),
+            //             ),
+            //           ),
+            //         ],
+            //       ),
+            //     ),
+            //   ),
+            // ],
           ],
         ),
       ),
@@ -264,6 +317,7 @@ class _LocationScreenState extends State<LocationScreen> {
                   });
                 } else {
                   // Handle the case when position is still null
+                  if (!mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
                         content: Text('Unable to get current location')),
@@ -381,13 +435,11 @@ class _LocationScreenState extends State<LocationScreen> {
             overflow: TextOverflow.visible,
           ),
           const SizedBox(height: 15),
-          RangeSliderWidget(
-            onValueChange: (value){
-              setState(() {
-                _radiusController = value?? 10.0;
-              });
-            }
-          ),
+          RangeSliderWidget(onValueChange: (value) {
+            setState(() {
+              _radiusController = value ?? 10.0;
+            });
+          }),
         ],
       ),
     );
@@ -399,10 +451,11 @@ class _LocationScreenState extends State<LocationScreen> {
           await _setTrackingAndCheck();
         },
         style: ButtonStyle(
-          backgroundColor:
-              WidgetStatePropertyAll( (_trackingLngController.text.isEmpty && _trackingLngController.text.isEmpty) 
-              ?  Colors.grey.shade300
-              : Color.fromRGBO(40, 84, 231, 1)),
+          backgroundColor: WidgetStatePropertyAll(
+              (_trackingLngController.text.isEmpty &&
+                      _trackingLngController.text.isEmpty)
+                  ? Colors.grey.shade300
+                  : Color.fromRGBO(40, 84, 231, 1)),
           elevation: const WidgetStatePropertyAll(0),
           overlayColor: const WidgetStatePropertyAll(Colors.transparent),
           padding:
@@ -414,7 +467,6 @@ class _LocationScreenState extends State<LocationScreen> {
           minimumSize: const WidgetStatePropertyAll(Size(double.infinity, 48)),
           alignment: Alignment.center,
         ),
-        
         child: Text(
           "Set Location",
           style: TextStyle(

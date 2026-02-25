@@ -1,6 +1,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_start/Model/attendance_model.dart';
+import 'package:flutter_start/Widget/profile_image.dart';
 import 'package:flutter_start/extensions/date_format_extension.dart';
 
 class AdminAttendanceCard extends StatelessWidget {
@@ -62,10 +63,7 @@ class AdminAttendanceCard extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        CircleAvatar(
-                          radius: 25,
-                          backgroundImage: NetworkImage(attendanceModel?.user?.image?? "https://i.pinimg.com/736x/3d/71/4f/3d714ff27bc67039cfc70c4b28cac922.jpg"),
-                        ),
+                        ProfileImage(imagePath: attendanceModel?.user?.image),
                         const SizedBox(width: 12),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,

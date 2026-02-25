@@ -6,7 +6,6 @@ import 'package:file_picker/file_picker.dart';
 
 class ExcelUploadService {
   /// Opens file picker, reads the Excel file, and returns parsed rows.
-  /// Each row is a Map<String, dynamic> where key = column header.
   static Future<List<Map<String, dynamic>>?> pickAndParseExcel() async {
     try {
       // Open file picker filtered to Excel files only

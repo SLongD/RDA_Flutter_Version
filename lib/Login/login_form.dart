@@ -58,10 +58,9 @@ class _LoginForm extends State<LoginForm> {
     }
 
   } catch (e) {
-    print('Login error: $e'); // ✅ this will show what's actually wrong
+    //print('Login error: $e'); 
     setState(() => _errorMessage = 'Something went wrong. Try again.');
   } finally {
-    // ✅ always runs no matter what — stops infinite loading
     if (mounted) {
       setState(() => _isLoading = false);
     }

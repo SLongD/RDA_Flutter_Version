@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_start/LocationPermission/get_current_location.dart';
 import 'package:flutter_start/ViewModel/attendance_view_model.dart';
-import 'package:flutter_start/ViewModel/auth_viewModel.dart';
+import 'package:flutter_start/ViewModel/auth_view_model.dart';
 import 'package:flutter_start/ViewModel/location_view_model.dart';
 import 'package:flutter_start/ViewModel/request_form_view_model.dart';
 import 'package:flutter_start/Feature/Attendance/attendace_screen.dart';
@@ -57,6 +57,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     final authVM = context.read<AuthViewmodel>();
     await authVM.loadCurrentUser();
     
+    if(!mounted) return;
+    final avm = context.read<AttendanceViewModel>();
+    avm.loadTodayStatus();
   });
   }
 
@@ -142,10 +145,10 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     try {
       setState(() => isSwiping = true);
 
-      // 1️⃣ Get current location
+      //  Get current location
       final position = await _locationService.getCurrentLocation();
 
-      // 2️⃣ Set tracking location (your office coordinates)
+      // Set tracking location
       _locationService.setTrackingLocation(
         latitude: 11.511145,
         longitude: 104.934261,
@@ -322,31 +325,32 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
 
   void _handleCheckInOut() async {
   final avm = context.read<AttendanceViewModel>();
-  final checkStatus = avm.todayCheckStatus;
+  await avm.getTodayAttendence();
+  final today = avm.todayAttendance;
+  //final checkStatus = today.first.status;
 
-  if (checkStatus == 'waiting') {
-    // No record today → show Check In
-    setState(() {
-      isCheckingIn = true;
-      isCheckOut = false;
-      isCheck = true;
-      isSwiped = false;
-      isSwiping = false;
-    });
-  } else if (checkStatus == 'checkedIn') {
-    // Already checked in → show Check Out
-    setState(() {
-      isCheckOut = true;
-      isCheckingIn = false;
-      isCheck = true;
-      isSwiped = false;
-      isSwiping = false;
-    });
-  } else {
-    // Already checked out
-    _showMessage('You have already checked out today', isError: false);
+  if (today.isEmpty || today.first.status == 'waiting') {
+    // Show Check In
+      setState(() {
+        isCheckingIn = true;
+        isCheckOut = false;
+        isCheck = true;
+        isSwiped = false;
+          isSwiping = false;
+      });
+    } else if (today.first.status == 'Present') {
+      // Show Check Out
+      setState(() {
+        isCheckOut = true;
+        isCheckingIn = false;
+        isCheck = true;
+        isSwiped = false;
+          isSwiping = false;
+      });
+    } else {
+      _showMessage('You have already checked out today', isError: false);
+    }
   }
-}
 
   String _generateId() {
   const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
@@ -359,24 +363,23 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   try {
     final avm = context.read<AttendanceViewModel>();
 
-
     if (isCheckingIn) {
       final id = _generateId();
       await avm.checkIn(id);
-      debugPrint('Check-in performed at ${DateTime.now()}');
-      await avm.changeStatus(id, "checkedIn");
+      await avm.changeStatus(id, "Present"); // <-- use same status as your logic
     } else if (isCheckOut) {
-      final id = avm.todayUserRecord?.id?? "";
+      final id = avm.todayUserRecord?.id ?? "";
       await avm.checkOut(id);
-      debugPrint('Check-out performed at ${DateTime.now()}');
+      await avm.changeStatus(id, "CheckedOut");
     }
 
+    // 🔥 VERY IMPORTANT
+    await avm.getTodayAttendence();
+
+    setState(() {}); // refresh UI
 
   } catch (e) {
-    debugPrint('Check-in/out error: $e');
-    if (mounted) {
-      _showMessage('Operation failed: ${e.toString()}', isError: true);
-    }
+    _showMessage('Operation failed: ${e.toString()}', isError: true);
   }
 }
 
@@ -411,7 +414,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     final avm = context.watch<AttendanceViewModel>();
     final height = MediaQuery.of(context).size.height;
     final checkStatus = avm.todayCheckStatus;
-    final isCheckingIn = checkStatus == 'waiting';
+    //final isCheckingIn = checkStatus == 'waiting';
 
     return Stack(
       children: [
@@ -441,6 +444,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                     indicatorColor: Colors.transparent,
                     labelColor: Colors.red,
                     unselectedLabelColor: Colors.lightBlue,
+                    splashFactory: InkRipple.splashFactory,
+                    splashBorderRadius: BorderRadius.circular(20),
+                    indicatorAnimation: TabIndicatorAnimation.elastic,
                     labelStyle: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
@@ -510,7 +516,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             bottom: 95, // Position above the navigation bar (75 + 20 padding)
             child: SwipeButton(
               borderRadius: BorderRadius.circular(25),
-              activeTrackColor: isCheckingIn
+              activeTrackColor: checkStatus == 'waiting'
                   ? Colors.greenAccent
                   : Colors.redAccent,
               inactiveTrackColor: Colors.blue,
@@ -518,7 +524,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               thumb: Icon(
                 Icons.chevron_right,
                 size: 30,
-                color: isCheckingIn ? Colors.green : Colors.red,
+                color: checkStatus == 'waiting' ? Colors.green : Colors.red,
               ),
               thumbPadding: const EdgeInsets.all(5),
               activeThumbColor: Colors.white,
@@ -542,15 +548,11 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 });
               },
               onSwipe: () {
-                //print(avm.getToda);
                 setState(() {
                   isSwiped = true;
                   isSwiping = false;
-                  //_performCheckInOut();
                 });
                 _waveController.stop();
-                
-                //_Perform the actual check-in/ou
                 _performCheckInOut();
                 
               },
@@ -576,10 +578,10 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                       duration: const Duration(milliseconds: 300),
                       child: Text(
                         isSwiped
-                            ? (isCheckingIn
+                            ? (checkStatus == 'waiting'
                                 ? "Checked In ✓"
                                 : "Checked Out ✓")
-                            : (isCheckingIn
+                            : (checkStatus == 'waiting'
                                 ? "Swipe to Check-In"
                                 : "Swipe to Check-Out"),
                         key: ValueKey(isSwiped),

@@ -83,7 +83,7 @@ class ScheduleCard extends StatelessWidget {
                             style: const TextStyle(
                               fontSize: 16,
                               color: Colors.black87,
-                              fontWeight: FontWeight.bold,
+                              
                             ),
                           ),
                         ],
@@ -110,7 +110,7 @@ class ScheduleCard extends StatelessWidget {
                             data['shift'],
                             style: const TextStyle(
                               fontSize: 16,
-                              fontWeight: FontWeight.bold,
+                              
                               color: Colors.black87,
                             ),
                           ),
@@ -128,7 +128,7 @@ class ScheduleCard extends StatelessWidget {
                             data['endTime'],
                             style: const TextStyle(
                               fontSize: 16,
-                              fontWeight: FontWeight.bold,
+                              
                               color: Colors.black87,
                             ),
                           ),
@@ -156,7 +156,7 @@ class ScheduleCard extends StatelessWidget {
                             data['type'],
                             style: const TextStyle(
                               fontSize: 16,
-                              fontWeight: FontWeight.bold,
+                              
                               color: Colors.black87,
                             ),
                           ),
@@ -174,7 +174,7 @@ class ScheduleCard extends StatelessWidget {
                             data['duration'],
                             style: const TextStyle(
                               fontSize: 16,
-                              fontWeight: FontWeight.bold,
+                              
                               color: Colors.black87,
                             ),
                           ),

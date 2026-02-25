@@ -3,11 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_start/Feature/Request/Admin/admin_leave_tab.dart';
 import 'package:flutter_start/Feature/Request/Admin/admin_overtime_tab.dart';
 import 'package:flutter_start/Feature/Request/Admin/admin_permission_tab.dart';
-import 'package:flutter_start/ViewModel/request_form_view_model.dart';
-import 'package:flutter_start/Feature/Request/Student/leave_tab.dart';
-import 'package:flutter_start/Feature/Request/Student/overtime_tab.dart';
-import 'package:flutter_start/Feature/Request/Student/permission_tab.dart';
-import 'package:provider/provider.dart';
 
 
 class AdminCustomTabBar extends StatefulWidget {
@@ -34,11 +29,11 @@ class _AdminCustomTabBar extends State<AdminCustomTabBar>
     super.dispose();
   }
 
-  final MenuController _controller = MenuController();
+  //final MenuController _controller = MenuController();
 
   @override
   Widget build(BuildContext context) {
-    final vm = context.watch<RequestFormViewModel>();
+    //final vm = context.watch<RequestFormViewModel>();
     return Stack(
       children: [
         Container(
@@ -46,7 +41,7 @@ class _AdminCustomTabBar extends State<AdminCustomTabBar>
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.all(16),
+                padding: EdgeInsets.fromLTRB(16, 16, 16, 3),
                 child: Container(
                   padding: EdgeInsets.symmetric(horizontal: 2, vertical: 2),
                   decoration: BoxDecoration(

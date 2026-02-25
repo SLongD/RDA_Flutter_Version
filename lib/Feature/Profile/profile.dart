@@ -3,7 +3,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_start/Login/forgot_password.dart';
 import 'package:flutter_start/Login/login_form.dart';
-import 'package:flutter_start/ViewModel/auth_viewModel.dart';
+import 'package:flutter_start/ViewModel/auth_view_model.dart';
+import 'package:flutter_start/Widget/custom_toggle.dart';
 import 'package:flutter_start/service/Auth/login_service.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons/lucide_icons.dart';
@@ -20,6 +21,9 @@ class Profile extends StatefulWidget {
 class _Profile extends State<Profile> {
   bool isOpen = false;
   bool isOpen1 = false;
+  bool isOpen2 = false;
+  bool isOpen3 = false;
+  bool isOpen4 = false;
   bool isSelected = false;
   bool _notificationEnabled = false;
   final authVM = AuthViewmodel();
@@ -30,7 +34,7 @@ class _Profile extends State<Profile> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
     await context.read<AuthViewmodel>().loadCurrentUser();
-    // ✅ Load saved image from currentUser after loading
+    if (!mounted) return;
     final savedImage = context.read<AuthViewmodel>().currentUser?.image;
     if (savedImage != null && savedImage.isNotEmpty && !savedImage.startsWith('http')) {
       setState(() {
@@ -318,7 +322,13 @@ class _Profile extends State<Profile> {
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: ListTile(
-                      leading: Icon(Icons.notifications_active),
+                      leading: Container(
+                          padding: const EdgeInsets.all(10.0),
+                          decoration: BoxDecoration(
+                            color: Colors.grey.withValues(alpha: 0.2),
+                            borderRadius: BorderRadius.circular(12)
+                          ),
+                          child: Icon(LucideIcons.bellRing, color: Colors.grey)),
                       title: Text(
                         "Push Notification",
                         style: TextStyle(fontSize: 16, color: Colors.black),
@@ -327,11 +337,14 @@ class _Profile extends State<Profile> {
                         "Allow Permission to get more information",
                         style: TextStyle(fontSize: 12, color: Colors.grey),
                       ),
-                      trailing: Switch(
-                        value: _notificationEnabled,
-                        onChanged: _toggleNotification,
-                        activeColor: Colors.blue,
-                      ),
+                      trailing: CustomToggle(
+                            value: _notificationEnabled,
+                            onChanged: (value){
+                              setState(() {
+                                _notificationEnabled = value;
+                              });
+                            },
+                          ),
                     ),
                   ),
                   SizedBox(height: 10),
@@ -343,7 +356,13 @@ class _Profile extends State<Profile> {
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: ListTile(
-                      leading: Icon(Icons.language),
+                      leading: Container(
+                          padding: const EdgeInsets.all(10.0),
+                          decoration: BoxDecoration(
+                            color: Colors.blue.withValues(alpha: 0.2),
+                            borderRadius: BorderRadius.circular(12)
+                          ),
+                          child: Icon(LucideIcons.globe, color: Colors.blue)),
                       onTap: () {
                         _showSimpleBottomSheet(context);
                       },
@@ -374,7 +393,13 @@ class _Profile extends State<Profile> {
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: ListTile(
-                        leading: Icon(Icons.key_rounded),
+                        leading: Container(
+                          padding: const EdgeInsets.all(10.0),
+                          decoration: BoxDecoration(
+                            color: Colors.redAccent.withValues(alpha: 0.2),
+                            borderRadius: BorderRadius.circular(12)
+                          ),
+                          child: Icon(LucideIcons.keyRound, color: Colors.redAccent)),
                         title: Text(
                           "Change Password",
                           style: TextStyle(fontSize: 16, color: Colors.black),
@@ -551,7 +576,7 @@ class _Profile extends State<Profile> {
                         ),
                         onExpansionChanged: (value) {
                           setState(() {
-                            isOpen1 = value;
+                            isOpen2 = value;
                           });
                         },
                         title: Text(
@@ -563,7 +588,7 @@ class _Profile extends State<Profile> {
                           style: TextStyle(fontSize: 12, color: Colors.grey),
                         ),
                         trailing: AnimatedRotation(
-                          turns: isOpen1 ? 0.5 : 0,
+                          turns: isOpen2 ? 0.5 : 0,
                           duration: Duration(milliseconds: 200),
                           child: Icon(Icons.keyboard_arrow_down),
                         ),
@@ -617,7 +642,7 @@ class _Profile extends State<Profile> {
                         ),
                         onExpansionChanged: (value) {
                           setState(() {
-                            isOpen1 = value;
+                            isOpen3 = value;
                           });
                         },
                         title: Text(
@@ -629,7 +654,7 @@ class _Profile extends State<Profile> {
                           style: TextStyle(fontSize: 12, color: Colors.grey),
                         ),
                         trailing: AnimatedRotation(
-                          turns: isOpen1 ? 0.5 : 0,
+                          turns: isOpen3 ? 0.5 : 0,
                           duration: Duration(milliseconds: 200),
                           child: Icon(Icons.keyboard_arrow_down),
                         ),
@@ -683,7 +708,7 @@ class _Profile extends State<Profile> {
                         ),
                         onExpansionChanged: (value) {
                           setState(() {
-                            isOpen1 = value;
+                            isOpen4 = value;
                           });
                         },
                         title: Text(
@@ -695,7 +720,7 @@ class _Profile extends State<Profile> {
                           style: TextStyle(fontSize: 12, color: Colors.grey),
                         ),
                         trailing: AnimatedRotation(
-                          turns: isOpen1 ? 0.5 : 0,
+                          turns: isOpen4 ? 0.5 : 0,
                           duration: Duration(milliseconds: 200),
                           child: Icon(Icons.keyboard_arrow_down),
                         ),

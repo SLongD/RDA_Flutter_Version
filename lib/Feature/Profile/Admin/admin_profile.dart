@@ -1,12 +1,15 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_start/Excel/excel_exporter.dart';
 import 'package:flutter_start/Feature/Profile/Admin/admin_setting_screen.dart';
 import 'package:flutter_start/LocationPermission/location_screen.dart';
+import 'package:flutter_start/Login/forgot_password.dart';
 import 'package:flutter_start/Login/login_form.dart';
-import 'package:flutter_start/ViewModel/auth_viewModel.dart';
+import 'package:flutter_start/ViewModel/auth_view_model.dart';
 import 'package:flutter_start/ViewModel/request_form_view_model.dart';
 import 'package:flutter_start/Widget/category_label.dart';
+import 'package:flutter_start/Widget/custom_toggle.dart';
 import 'package:flutter_start/service/Auth/login_service.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons/lucide_icons.dart';
@@ -25,6 +28,7 @@ class _AdminProfile extends State<AdminProfile> {
   bool isOpen1 = false;
   bool isSelected = false;
   bool _notificationEnabled = false;
+  bool _isNotificationEnabled =false;
   bool isStudent = true;
   bool isStaff = false;
 
@@ -36,7 +40,7 @@ class _AdminProfile extends State<AdminProfile> {
     _checkNotificationPermission();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await context.read<AuthViewmodel>().loadCurrentUser();
-      // ✅ Load saved image from currentUser after loading
+      if(!mounted) return;
       final savedImage = context.read<AuthViewmodel>().currentUser?.image;
       if (savedImage != null &&
           savedImage.isNotEmpty &&
@@ -164,7 +168,7 @@ class _AdminProfile extends State<AdminProfile> {
     Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(builder: (context) => const LoginForm()),
-      (route) => false, // ✅ clears entire navigation stack
+      (route) => false, 
     );
   }
 
@@ -494,7 +498,13 @@ class _AdminProfile extends State<AdminProfile> {
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: ListTile(
-                          leading: Icon(Icons.notifications_active),
+                          leading: Container(
+                          padding: const EdgeInsets.all(10.0),
+                          decoration: BoxDecoration(
+                            color: Colors.grey.withValues(alpha: 0.2),
+                            borderRadius: BorderRadius.circular(12)
+                          ),
+                          child: Icon(LucideIcons.bellRing, color: Colors.grey)),
                           title: Text(
                             "Push Notification",
                             style: TextStyle(fontSize: 16, color: Colors.black),
@@ -503,10 +513,13 @@ class _AdminProfile extends State<AdminProfile> {
                             "Allow Permission to get more information",
                             style: TextStyle(fontSize: 12, color: Colors.grey),
                           ),
-                          trailing: Switch(
+                          trailing: CustomToggle(
                             value: _notificationEnabled,
-                            onChanged: _toggleNotification,
-                            activeColor: Colors.blue,
+                            onChanged: (value){
+                              setState(() {
+                                _notificationEnabled = value;
+                              });
+                            },
                           ),
                         ),
                       ),
@@ -519,7 +532,13 @@ class _AdminProfile extends State<AdminProfile> {
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: ListTile(
-                          leading: Icon(Icons.language),
+                          leading: Container(
+                          padding: const EdgeInsets.all(10.0),
+                          decoration: BoxDecoration(
+                            color: Colors.blue.withValues(alpha: 0.2),
+                            borderRadius: BorderRadius.circular(12)
+                          ),
+                          child: Icon(LucideIcons.globe, color: Colors.blue)),
                           onTap: () {
                             _showSimpleBottomSheet(context);
                           },
@@ -542,18 +561,31 @@ class _AdminProfile extends State<AdminProfile> {
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: ListTile(
-                          leading: Icon(Icons.key_rounded),
-                          title: Text(
-                            "Change Password",
-                            style: TextStyle(fontSize: 16, color: Colors.black),
+                        child: GestureDetector(
+                          onTap: (){
+                            Navigator.push(context, 
+                              MaterialPageRoute(builder: (context) => ForgotPassword())
+                            );
+                          },
+                          child: ListTile(
+                            leading: Container(
+                          padding: const EdgeInsets.all(10.0),
+                          decoration: BoxDecoration(
+                            color: Colors.redAccent.withValues(alpha: 0.2),
+                            borderRadius: BorderRadius.circular(12)
                           ),
-                          subtitle: Text(
-                            "You can change your current password",
-                            style: TextStyle(fontSize: 12, color: Colors.grey),
+                          child: Icon(LucideIcons.keyRound, color: Colors.redAccent)),
+                            title: Text(
+                              "Change Password",
+                              style: TextStyle(fontSize: 16, color: Colors.black),
+                            ),
+                            subtitle: Text(
+                              "You can change your current password",
+                              style: TextStyle(fontSize: 12, color: Colors.grey),
+                            ),
+                            trailing: Icon(Icons.arrow_forward_ios, size: 16),
                           ),
-                          trailing: Icon(Icons.arrow_forward_ios, size: 16),
-                        ),
+                        )
                       ),
                       SizedBox(height: 20),
 
@@ -571,7 +603,13 @@ class _AdminProfile extends State<AdminProfile> {
                                     builder: (context) =>
                                         const LocationScreen()));
                           },
-                          leading: Icon(LucideIcons.mapPin),
+                          leading: Container(
+                          padding: const EdgeInsets.all(10.0),
+                          decoration: BoxDecoration(
+                            color: Colors.green.withValues(alpha: 0.2),
+                            borderRadius: BorderRadius.circular(12)
+                          ),
+                          child: Icon(LucideIcons.mapPin, color: Colors.green)),
                           title: Text(
                             "Set Location",
                             style: TextStyle(fontSize: 16, color: Colors.black),
@@ -800,7 +838,9 @@ class _AdminProfile extends State<AdminProfile> {
                               ),
                               SizedBox(height: screenHeight * 0.04),
                               ElevatedButton.icon(
-                                  onPressed: () {},
+                                  onPressed: () {
+                                    ExcelExporter.export(context);
+                                  },
                                   style: ButtonStyle(
                                     backgroundColor:
                                         const WidgetStatePropertyAll(
@@ -919,7 +959,7 @@ Widget _buildLanguageTile(BuildContext context, String language,
             imagePath,
             width: 80,
             height: 30,
-            fit: BoxFit.cover,
+            fit: BoxFit.contain,
           ),
           SizedBox(width: 12),
           Text(language, style: TextStyle(fontSize: 18)),

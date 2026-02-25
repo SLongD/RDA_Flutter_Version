@@ -6,6 +6,7 @@ import 'package:flutter_start/ViewModel/leave_view_model.dart';
 import 'package:flutter_start/ViewModel/request_form_view_model.dart';
 import 'package:flutter_start/Widget/approve_button.dart';
 import 'package:flutter_start/Widget/field_label.dart';
+import 'package:flutter_start/Widget/profile_image.dart';
 import 'package:provider/provider.dart';
 
 class AdminLeaveDetail extends StatefulWidget {
@@ -29,18 +30,18 @@ class _LeaveDetail extends State<AdminLeaveDetail> {
     super.initState();
   }
 
-  String _buildDurationText() {
-    if (startDate == null || endDate == null) {
-      return '--';
-    }
+  // String _buildDurationText() {
+  //   if (startDate == null || endDate == null) {
+  //     return '--';
+  //   }
 
-    final days = endDate!.difference(startDate!).inDays + 1;
-    if (days <= 0) {
-      return '--';
-    }
+  //   final days = endDate!.difference(startDate!).inDays + 1;
+  //   if (days <= 0) {
+  //     return '--';
+  //   }
 
-    return days == 1 ? '1 Day off' : '$days Days off';
-  }
+  //   return days == 1 ? '1 Day off' : '$days Days off';
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -161,11 +162,7 @@ class _LeaveDetail extends State<AdminLeaveDetail> {
                 children: [
                   Row(
                     children: [
-                      CircleAvatar(
-                        radius: 30,
-                        backgroundImage: NetworkImage(widget.detailData?.user?.image?? "https://i.pinimg.com/736x/3d/71/4f/3d714ff27bc67039cfc70c4b28cac922.jpg")
-                        ,
-                      ),
+                      ProfileImage(imagePath: widget.detailData?.user?.image),
                       SizedBox(width: 10),
                       Column(
                         mainAxisAlignment: MainAxisAlignment.start,
@@ -182,7 +179,7 @@ class _LeaveDetail extends State<AdminLeaveDetail> {
                                   fontSize: 16,
                                 ),
                               ),
-                              SizedBox(width: 145),
+                              SizedBox(width: 180),
                               Container(
                                 padding: EdgeInsets.symmetric(
                                     horizontal: 10, vertical: 5),
@@ -285,6 +282,7 @@ class _LeaveDetail extends State<AdminLeaveDetail> {
                           setState(() {
                             lvm.updateStatus(widget.detailData?.id?? "No", "Approved");
                           });
+                          Navigator.pop(context);
                         },
                         width: screenWidth * 0.43),
                       SizedBox(width: screenWidth * 0.14 - 32),
@@ -294,6 +292,8 @@ class _LeaveDetail extends State<AdminLeaveDetail> {
                           setState(() {
                               lvm.updateStatus(widget.detailData?.id?? "No", "Rejected");
                             });
+
+                            Navigator.pop(context);
                           },
                           backgroundColor: Colors.red,
                           icon: Icons.close,

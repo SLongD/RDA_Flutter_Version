@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_start/CustomComponent/admin_app_bar.dart';
 import 'package:flutter_start/Widget/schedule_card.dart';
 import 'package:flutter_start/service/excel_upload_service.dart';
+import 'package:lucide_icons/lucide_icons.dart';
 
 class ScheduleScreen extends StatefulWidget {
   const ScheduleScreen({super.key});
@@ -15,6 +16,8 @@ class _ScheduleScreenState extends State<ScheduleScreen> with SingleTickerProvid
   late AnimationController _animationController;
   late Animation<double> _slideAnimation;
   late Animation<double> _fadeAnimation;
+
+  String selectedMenu = "Weekday";
 
   // Sample data - replace with your actual data source
   final List<Map<String, dynamic>> scheduleData = [
@@ -92,7 +95,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> with SingleTickerProvid
     });
   }
 
-  // ─── NEW: Upload handler ───────────────────────────────────────────────────
+  
   Future<void> _uploadExcel() async {
     _toggleFab();
 
@@ -191,19 +194,9 @@ class _ScheduleScreenState extends State<ScheduleScreen> with SingleTickerProvid
                               color: Colors.black87,
                             ),
                           ),
-                          IconButton(
-                            icon: Icon(
-                              Icons.tune,
-                              color: Colors.blue[700],
-                              size: 28,
-                            ),
-                            onPressed: () {
-                              // Add filter functionality
-                            },
-                          ),
+                          _builderPopUpMenu(),
                         ],
                       ),
-                      const SizedBox(height: 20),
                       
                       // Schedule List
                       Expanded(
@@ -247,7 +240,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> with SingleTickerProvid
             child: AnimatedBuilder(
               animation: _animationController,
               builder: (context, child) {
-                return Container(
+                return SizedBox(
                   width: _isFabOpen ? 250 : 70, // Expand width when open
                   height: 70,
 
@@ -382,6 +375,82 @@ class _ScheduleScreenState extends State<ScheduleScreen> with SingleTickerProvid
       ),
     );
   }
+  Widget _builderPopUpMenu() {
+    return PopupMenuButton<String>(
+      icon: const Icon(LucideIcons.slidersHorizontal),
+      offset: const Offset(0, 45),
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+      ),
+      onSelected: (item) {
+        setState(() {
+          selectedMenu = item; // update selected value
+        });
+      },
+      itemBuilder: (context) => [
+        _popupMenuItem("Weekday"),
+        _popupMenuItem("Weekend"),
+      ],
+    );
+  }
+
+  Widget _buildTick({bool selected = false, double size = 24}) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: selected ? Colors.lightBlue : Colors.transparent,
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: selected ? Colors.lightBlue : Colors.lightBlue.withValues(alpha: 0.2),
+          width: 2,
+        ),
+      ),
+      child: selected
+          ? const Icon(
+              Icons.check,
+              size: 16,
+              color: Colors.white,
+            )
+          : null,
+    );
+  }
+
+  PopupMenuItem<String> _popupMenuItem(String label) {
+    return PopupMenuItem<String>(
+      value: label,
+      child: Container(
+        alignment: Alignment.centerLeft,
+        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+        decoration: BoxDecoration(
+          color: Colors.lightBlue.withValues(alpha: 0.2),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            width: 1,
+            color:
+                selectedMenu == label ? Colors.lightBlue : Colors.transparent,
+          ),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 16,
+                color:
+                    selectedMenu == label ? Colors.lightBlue : Colors.black87,
+              ),
+            ),
+            _buildTick(selected: selectedMenu == label),
+          ],
+        ),
+      ),
+    );
+  }
+
+  
 }
 
 

@@ -3,7 +3,7 @@ import 'package:flutter_start/CustomComponent/app_bar_component.dart';
 import 'package:flutter_start/CustomComponent/credit_attendance_chart.dart';
 import 'package:flutter_start/CustomComponent/guage_chart.dart';
 import 'package:flutter_start/ViewModel/attendance_view_model.dart';
-import 'package:flutter_start/ViewModel/auth_viewModel.dart';
+import 'package:flutter_start/ViewModel/auth_view_model.dart';
 import 'package:flutter_start/extensions/date_format_extension.dart';
 import 'package:provider/provider.dart';
 
@@ -33,6 +33,7 @@ class _ScanScreenState extends State<ScanScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final authVM = context.read<AuthViewmodel>();
       await authVM.loadCurrentUser();
+      if(!mounted) return;
       final avm = context.read<AttendanceViewModel>();
       await avm.getTodayAttendence();
     });

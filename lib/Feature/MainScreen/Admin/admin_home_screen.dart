@@ -4,16 +4,7 @@ import 'package:flutter_start/Feature/Dashboard/Admin/admin_dashboard_screen.dar
 import 'package:flutter_start/Feature/MainScreen/Admin/schedule_screen.dart';
 import 'package:flutter_start/Feature/Profile/Admin/admin_profile.dart';
 import 'package:flutter_start/Feature/Request/Admin/admin_request_screen.dart';
-import 'package:flutter_start/LocationPermission/get_current_location.dart';
-import 'package:flutter_start/ViewModel/location_view_model.dart';
 import 'package:flutter_start/ViewModel/request_form_view_model.dart';
-import 'package:flutter_start/Feature/Attendance/attendace_screen.dart';
-import 'package:flutter_start/Feature/Profile/profile.dart';
-import 'package:flutter_start/Feature/Request/Student/request_screen.dart';
-import 'package:flutter_start/Feature/Dashboard/Student/scan_screen.dart';
-import 'package:flutter_swipe_button/flutter_swipe_button.dart';
-import 'package:local_auth/local_auth.dart';
-import 'dart:math';
 import 'package:provider/provider.dart';
 
 class AdminHomeScreen extends StatefulWidget {
@@ -37,8 +28,6 @@ class _AdminHomeScreen extends State<AdminHomeScreen> with TickerProviderStateMi
   @override
   void initState() {
     super.initState();
-
-    // Changed from 5 to 5 (all active tabs)
     _tabController = TabController(length: 5, vsync: this);
     _tabController.addListener(() {
       if (!_tabController.indexIsChanging) {
@@ -57,7 +46,7 @@ class _AdminHomeScreen extends State<AdminHomeScreen> with TickerProviderStateMi
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<RequestFormViewModel>();
-    final height = MediaQuery.of(context).size.height;
+    //final height = MediaQuery.of(context).size.height;
 
     return Stack(
       children: [
@@ -89,6 +78,9 @@ class _AdminHomeScreen extends State<AdminHomeScreen> with TickerProviderStateMi
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                     ),
+                    splashFactory: InkRipple.splashFactory,
+                    splashBorderRadius: BorderRadius.circular(20),
+                    indicatorAnimation: TabIndicatorAnimation.elastic,
                     unselectedLabelStyle: const TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.normal,
@@ -100,7 +92,6 @@ class _AdminHomeScreen extends State<AdminHomeScreen> with TickerProviderStateMi
                       Tab(icon: Icon(Icons.article), text: 'Request'),
                       Tab(icon: Icon(Icons.person), text: 'Profile'),
                     ],
-                    // Removed the onTap that was preventing navigation to index 2
                   ),
                 ),
               ],

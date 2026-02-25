@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_start/Model/Enum/request_status_color.dart';
 import 'package:flutter_start/Model/permission_model.dart';
+import 'package:flutter_start/Widget/profile_image.dart';
 import 'package:flutter_start/extensions/date_format_extension.dart';
 
 
@@ -65,11 +66,7 @@ class AdminPermissionCard extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        CircleAvatar(
-                          radius: 25,
-                          backgroundImage:
-                              NetworkImage(permissionModel?.user?.image?? "https://i.pinimg.com/736x/3d/71/4f/3d714ff27bc67039cfc70c4b28cac922.jpg"),
-                        ),
+                        ProfileImage(imagePath: permissionModel?.user?.image),
                         const SizedBox(width: 12),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,

@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_start/ViewModel/location_view_model.dart';
-import 'package:provider/provider.dart';
 
 class RangeSliderWidget extends StatefulWidget {
   final ValueChanged<double?>? onValueChange;
 
   const RangeSliderWidget({super.key, this.onValueChange});
   @override
-  _RangeSliderWidgetState createState() => _RangeSliderWidgetState();
+  State<RangeSliderWidget> createState() => _RangeSliderWidgetState();
 }
 
 class _RangeSliderWidgetState extends State<RangeSliderWidget> {

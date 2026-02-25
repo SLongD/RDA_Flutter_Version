@@ -2,7 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_start/Model/permission_model.dart';
-import 'package:flutter_start/ViewModel/auth_viewModel.dart';
+import 'package:flutter_start/ViewModel/auth_view_model.dart';
 import 'package:flutter_start/ViewModel/permission_view_model.dart';
 import 'package:flutter_start/ViewModel/request_form_view_model.dart';
 import 'package:flutter_start/Widget/category_label.dart';
@@ -141,7 +141,7 @@ class _PermissionRequestBottomsheetState
                                 });
                               },
                               icon: LucideIcons.calendar,
-                              isNoIcon: true,
+                              isNoIcon: false,
                             ),
                           ],
                         ),

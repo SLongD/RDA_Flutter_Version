@@ -80,10 +80,9 @@ class _CategoryLabelState extends State<CategoryLabel> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            widget.label ?? "Category",
+            widget.label,
             style: const TextStyle(
               fontSize: 16,
-              fontWeight: FontWeight.bold,
             ),
           ),
           const SizedBox(height: 7),

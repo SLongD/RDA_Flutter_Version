@@ -14,6 +14,8 @@ class RequestFormViewModel extends ChangeNotifier {
   String? selectedClass;
   String? selectedStatus;
   String? selectedMonth;
+  String? statusSelected;
+  String? selectDateType;
   
 
   List<String> classCategories = [
@@ -55,6 +57,26 @@ class RequestFormViewModel extends ChangeNotifier {
     "Special Leave"
   ];
 
+  final List<String> status = [
+    "Approved",
+    "Pending",
+    "Rejected"
+  ];
+
+  final List<String> dateType = [
+    "Weekend",
+    "Week Day"
+  ];
+
+  void updateStatusAdmin(String? value){
+    statusSelected = value;
+    notifyListeners();
+  }
+
+  void updateDateType(String? value){
+    selectDateType = value;
+    notifyListeners();
+  }
 
   void updateCategory(String? value) {
     selectedCategory = value;

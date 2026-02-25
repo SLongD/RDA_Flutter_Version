@@ -1,13 +1,16 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_start/Feature/Request/Student/leave_tab.dart';
 import 'package:flutter_start/Model/Enum/request_status_color.dart';
 import 'package:flutter_start/Model/leave_model.dart';
-import 'package:flutter_start/ViewModel/auth_viewModel.dart';
+import 'package:flutter_start/ViewModel/auth_view_model.dart';
 import 'package:flutter_start/ViewModel/leave_view_model.dart';
 import 'package:flutter_start/ViewModel/request_form_view_model.dart';
 import 'package:flutter_start/Widget/check_box_label.dart';
 import 'package:flutter_start/Widget/date_pick_label.dart';
 import 'package:flutter_start/Widget/field_label.dart';
+import 'package:flutter_start/Widget/profile_image.dart';
 import 'package:flutter_start/Widget/text_field_label.dart';
 import 'package:flutter_start/extensions/date_time_extension.dart';
 import 'package:provider/provider.dart';
@@ -168,10 +171,7 @@ class _LeaveDetail extends State<LeaveDetail> {
                 children: [
                   Row(
                     children: [
-                      CircleAvatar(
-                        radius: 30,
-                        backgroundImage: NetworkImage(authVM.currentUser?.image?? "https://i.pinimg.com/736x/3d/71/4f/3d714ff27bc67039cfc70c4b28cac922.jpg"),
-                      ),
+                      ProfileImage(imagePath: authVM.currentUser?.image),
                       SizedBox(width: 10),
                       Column(
                         mainAxisAlignment: MainAxisAlignment.start,
@@ -186,7 +186,7 @@ class _LeaveDetail extends State<LeaveDetail> {
                                 style: TextStyle(
                                     fontWeight: FontWeight.bold, fontSize: 16),
                               ),
-                              SizedBox(width: 145),
+                              SizedBox(width: 180),
                               Container(
                                 padding: EdgeInsets.symmetric(
                                 horizontal: 10, vertical: 5),
@@ -206,7 +206,7 @@ class _LeaveDetail extends State<LeaveDetail> {
                             ],
                           ),
                           Text(
-                            "ean004@gmail.com",
+                            authVM.currentUser?.email?? "No mail",
                             style: TextStyle(fontSize: 12, color: Colors.grey),
                           )
                         ],

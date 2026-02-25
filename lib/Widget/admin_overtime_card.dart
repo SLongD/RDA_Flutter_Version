@@ -68,7 +68,6 @@ class AdminOvertimeCard extends StatelessWidget {
                             "Ly Meng",
                             style: const TextStyle(
                               fontSize: 16,
-                              fontWeight: FontWeight.bold,
                               color: Colors.black87,
                             ),
                             maxLines: 1,
@@ -89,7 +88,6 @@ class AdminOvertimeCard extends StatelessWidget {
                             style: const TextStyle(
                               fontSize: 16,
                               color: Colors.black87,
-                              fontWeight: FontWeight.bold,
                             ),
                           ),
                         ],
@@ -118,7 +116,6 @@ class AdminOvertimeCard extends StatelessWidget {
                            cardData.requestDate.toFormattedDate,
                             style: const TextStyle(
                               fontSize: 16,
-                              fontWeight: FontWeight.bold,
                               color: Colors.black87,
                             ),
                           ),
@@ -136,7 +133,6 @@ class AdminOvertimeCard extends StatelessWidget {
                             cardData.endTime.toFormattedTimeString(),
                             style: const TextStyle(
                               fontSize: 16,
-                              fontWeight: FontWeight.bold,
                               color: Colors.black87,
                             ),
                           ),
@@ -166,7 +162,6 @@ class AdminOvertimeCard extends StatelessWidget {
                             '10',
                             style: const TextStyle(
                               fontSize: 16,
-                              fontWeight: FontWeight.bold,
                               color: Colors.black87,
                             ),
                           ),

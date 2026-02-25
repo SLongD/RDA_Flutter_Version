@@ -23,13 +23,13 @@ class HiveService {
     await _seedDefaultUsers();
   }
 
-  static Future<void> _clearCorruptedBoxes() async {
-    try {
-      await Hive.deleteBoxFromDisk('leaves');
-      await Hive.deleteBoxFromDisk('permissions');
-      await Hive.deleteBoxFromDisk('overtimes');
-    } catch (_) {}
-  }
+  // static Future<void> _clearCorruptedBoxes() async {
+  //   try {
+  //     await Hive.deleteBoxFromDisk('leaves');
+  //     await Hive.deleteBoxFromDisk('permissions');
+  //     await Hive.deleteBoxFromDisk('overtimes');
+  //   } catch (_) {}
+  // }
 
   static void _registerAdapters() {
     if (!Hive.isAdapterRegistered(0)) {
@@ -155,7 +155,7 @@ class HiveService {
 
       return currentUser;
     } catch (e) {
-      print('Change image error: $e');
+      //print('Change image error: $e');
       return null;
     }
   }

@@ -106,6 +106,6 @@ class PresentGaugePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(PresentGaugePainter old) =>
-      old.score != score || old.maxScore != maxScore;
+  bool shouldRepaint(PresentGaugePainter oldDelegate) =>
+      oldDelegate.score != score || oldDelegate.maxScore != maxScore;
 }

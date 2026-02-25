@@ -16,7 +16,7 @@ class LoginService {
       }
       return null;
     } catch (e) {
-      print('LoginService error: $e');
+      //print('LoginService error: $e');
       return null;
     }
   }
@@ -26,7 +26,7 @@ class LoginService {
     final user = await _hiveService.getCurrentUser();
     return user;
   } catch (e) {
-      print('LoginService error: $e');
+      //print('LoginService error: $e');
       return null;
     }
   }
@@ -35,7 +35,7 @@ class LoginService {
     try {
       await _hiveService.clearCurrentUser();
     } catch (e) {
-      print('Logout error: $e');
+      //print('Logout error: $e');
     }
   }
 

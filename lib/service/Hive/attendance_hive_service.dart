@@ -164,26 +164,26 @@ class AttendanceHiveService {
 
   // Get current user's today attendance record
   Future<AttendanceModel?> getTodayAttendanceForUser() async {
-  final today = DateTime.now();
-  final todayStr =
-      '${today.year}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}';
+    final today = DateTime.now();
+    final todayStr =
+        '${today.year}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}';
 
-  try {
-    return _box.values.firstWhere(
-      (a) => a.attendanceDate == todayStr,
-    );
-  } catch (_) {
-    return null;
+    try {
+      return _box.values.firstWhere(
+        (a) => a.attendanceDate == todayStr,
+      );
+    } catch (_) {
+      return null;
+    }
   }
-}
 
 // Get check status for today: 'waiting', 'checkedIn', 'checkedOut'
   // In AttendanceHiveService
-Future<String> getTodayCheckStatus() async {
-  final record = await getTodayAttendanceForUser();
-  if (record == null) return 'waiting';
-  if (record.checkInTime != null && record.checkOutTime == null) return 'checkedIn';
-  if (record.checkInTime != null && record.checkOutTime != null) return 'checkedOut';
-  return 'waiting';
-}
+  Future<String> getTodayCheckStatus() async {
+    final record = await getTodayAttendanceForUser();
+    if (record == null) return 'waiting';
+    if (record.checkInTime != null && record.checkOutTime == null) return 'checkedIn';
+    if (record.checkInTime != null && record.checkOutTime != null) return 'checkedOut';
+    return 'waiting';
+  }
 }

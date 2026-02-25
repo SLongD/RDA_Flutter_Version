@@ -237,6 +237,7 @@ class _AdminOvertimeDetail extends State<AdminOvertimeDetail> {
                               setState(() {
                                 ovm.updateStatus(widget.detailData?.id?? "No", "Approved");
                               });
+                              Navigator.pop(context);
                             },
                             width: screenWidth * 0.43),
                           SizedBox(width: screenWidth * 0.14 - 32),
@@ -246,6 +247,7 @@ class _AdminOvertimeDetail extends State<AdminOvertimeDetail> {
                                 setState(() {
                                   ovm.updateStatus(widget.detailData?.id?? "No", "Rejected");
                                 });
+                                Navigator.pop(context);
                               },
                               backgroundColor: Colors.red,
                               icon: Icons.close,
