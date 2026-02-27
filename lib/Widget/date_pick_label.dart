@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 class DatePickLabel extends StatefulWidget {
@@ -93,4 +94,29 @@ class _DatePickLabel extends State<DatePickLabel> {
       ),
     );
   }
+}
+
+void _showDatePicker(BuildContext context) {
+  showCupertinoModalPopup(
+    context: context,
+    builder: (_) => Container(
+      height: 250,
+      color: const Color.fromARGB(255, 255, 255, 255),
+      child: Column(
+        children: [
+          // Optional: Add a "Done" button at the top
+          SizedBox(
+            height: 200,
+            child: CupertinoDatePicker(
+              initialDateTime: DateTime.now(),
+              mode: CupertinoDatePickerMode.date, // Can be date, time, or dateAndTime
+              onDateTimeChanged: (val) {
+                print("Selected date: $val");
+              },
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }

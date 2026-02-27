@@ -121,8 +121,8 @@ class _LeaveDetail extends State<AdminLeaveDetail> {
                         child: GestureDetector(
                           onTap: () {
                             setState(() {
-                              lvm.deleteLeave(
-                                  widget.detailData?.id ?? "No No No");
+                              // lvm.deleteLeave(
+                              //     widget.detailData?.id ?? "No No No");
                               isDeleted = true;
                             });
                             Navigator.pop(context, 'delete');
@@ -280,7 +280,7 @@ class _LeaveDetail extends State<AdminLeaveDetail> {
                       ApproveButton(
                         onTap: (){
                           setState(() {
-                            lvm.updateStatus(widget.detailData?.id?? "No", "Approved");
+                            //lvm.updateStatus(widget.detailData?.id?? "No", "Approved");
                           });
                           Navigator.pop(context);
                         },
@@ -290,7 +290,7 @@ class _LeaveDetail extends State<AdminLeaveDetail> {
                           title: "Reject",
                           onTap: (){
                           setState(() {
-                              lvm.updateStatus(widget.detailData?.id?? "No", "Rejected");
+                              //lvm.updateStatus(widget.detailData?.id?? "No", "Rejected");
                             });
 
                             Navigator.pop(context);

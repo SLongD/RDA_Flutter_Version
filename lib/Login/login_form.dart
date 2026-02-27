@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_start/Feature/MainScreen/Admin/admin_home_screen.dart';
 import 'package:flutter_start/Feature/MainScreen/Student/home.dart';
 import 'package:flutter_start/Login/forgot_password.dart';
+import 'package:flutter_start/ViewModel/user_view_model.dart';
 import 'package:flutter_start/service/Auth/login_service.dart';
+import 'package:provider/provider.dart';
 
 class LoginForm extends StatefulWidget {
   const LoginForm({super.key});
@@ -14,9 +16,18 @@ class LoginForm extends StatefulWidget {
 class _LoginForm extends State<LoginForm> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-  final LoginService _loginService = LoginService();
+  final UserViewModel _userViewModel = UserViewModel();
   bool _isLoading = false;
   String? _errorMessage;
+
+  @override
+  void initState(){
+    super.initState();
+
+    // WidgetsBinding.instance.addPostFrameCallback((_) {
+    //   Provider.of<UserViewModel>(context, listen: false).getCurrentUser();
+    // });
+  }
 
   @override
   void dispose() {
@@ -32,26 +43,34 @@ class _LoginForm extends State<LoginForm> {
   });
 
   try {
-    final user = await _loginService.login(
-      _emailController.text.trim(),
-      _passwordController.text.trim(),
-    );
+    // final user = await _loginService.login(
+    //   _emailController.text.trim(),
+    //   _passwordController.text.trim(),
+    // );
+
+    await _userViewModel.login(email: _emailController.text.trim(), password: _passwordController.text.trim(), deviceId: "XXXXXXXX-XXXXXXXXXXXXXX", fcmToken: "XXXXXXXX-XXXXXXXXXXXXXX");
 
     if (!mounted) return;
 
-    if (user != null) {
-      if (user.role == 'admin') {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => const AdminHomeScreen()),
-        );
-      } else if (user.role == 'student') {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => const HomeScreen()),
-        );
-      } else {
-        setState(() => _errorMessage = 'Unknown role. Access denied.');
+    if (_userViewModel.isLoggedIn) {
+    switch (_userViewModel.role) {
+        case 'admin':
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (context) => const AdminHomeScreen()),
+          );
+          break;
+
+        case 'student':
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (context) => const HomeScreen()),
+          );
+          break;
+
+        default:
+          setState(() => _errorMessage = 'Unknown role. Access denied.');
+          break;
       }
     } else {
       setState(() => _errorMessage = 'Invalid username or password.');

@@ -1,9 +1,8 @@
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_start/Notification/notification_view.dart';
-import 'package:flutter_start/ViewModel/auth_view_model.dart';
 import 'package:flutter_start/ViewModel/notification_view_model.dart';
+import 'package:flutter_start/ViewModel/user_view_model.dart';
 import 'package:flutter_start/Widget/profile_image.dart';
 import 'package:flutter_start/calenda.dart';
 import 'package:provider/provider.dart';
@@ -28,6 +27,10 @@ class _AppBarComponentState extends State<AppBarComponent> {
     const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     return days[date.weekday - 1];
   }
+  @override
+  void initState(){
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +38,7 @@ class _AppBarComponentState extends State<AppBarComponent> {
     final weekDates = getCurrentWeekDates();
     final today = DateTime.now();
     final notivm = context.watch<NotificationViewModel>();
-    final currentUserVM = context.watch<AuthViewmodel>();
+    final currentUserVM = context.watch<UserViewModel>();
 
     return Container(
       color: Colors.grey.shade200,
@@ -47,13 +50,13 @@ class _AppBarComponentState extends State<AppBarComponent> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Row(
               children: [
-                ProfileImage(imagePath: currentUserVM.currentUser?.image),
+                ProfileImage(imagePath: currentUserVM.currentUserPayload?.userInfo.image_url),
                 const SizedBox(width: 12),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      "${currentUserVM.currentUser?.firstName ?? "NO name"} ${currentUserVM.currentUser?.lastName ?? "NO name"}",
+                      currentUserVM.currentUserPayload?.fullName?? "",
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
@@ -61,7 +64,7 @@ class _AppBarComponentState extends State<AppBarComponent> {
                       ),
                     ),
                     Text(
-                      currentUserVM.currentUser?.role ?? "Student",
+                      currentUserVM.currentUserPayload?.userInfo.role ?? "Student",
                       style: const TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.bold,

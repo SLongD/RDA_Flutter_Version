@@ -6,8 +6,7 @@ class ProfileImage extends StatelessWidget {
   final String? imagePath;
   final double size;
 
-  static const String _fallback =
-      "https://i.pinimg.com/736x/3d/71/4f/3d714ff27bc67039cfc70c4b28cac922.jpg";
+  static const String _fallback = "";
 
   const ProfileImage({
     super.key,
@@ -17,7 +16,7 @@ class ProfileImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return  ClipRRect(
+    return ClipRRect(
       borderRadius: BorderRadius.circular(size / 2),
       child: _buildImage(),
     );
@@ -39,12 +38,44 @@ class ProfileImage extends StatelessWidget {
   }
 
   Widget _networkImage(String url) {
+    if (url.isEmpty) {
+      return _placeholder();
+    }
+
     return Image.network(
       url,
       width: size,
       height: size,
       fit: BoxFit.cover,
-      errorBuilder: (context, error, stackTrace) => _networkImage(_fallback),
+
+      loadingBuilder: (context, child, loadingProgress) {
+        if (loadingProgress == null) return child;
+
+        return SizedBox(
+          width: size,
+          height: size,
+          child: const Center(
+            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.blue),
+          ),
+        );
+      },
+
+      errorBuilder: (context, error, stackTrace) {
+        return _placeholder();
+      },
+    );
+  }
+
+  Widget _placeholder() {
+    return Container(
+      width: size,
+      height: size,
+      color: Colors.grey.shade300,
+      child: Icon(
+        Icons.person,
+        size: size * 0.6,
+        color: Colors.grey.shade600,
+      ),
     );
   }
 }

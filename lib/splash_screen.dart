@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_start/Feature/MainScreen/Admin/admin_home_screen.dart';
 import 'package:flutter_start/Feature/MainScreen/Student/home.dart';
 import 'package:flutter_start/Login/loging_screen.dart';
-import 'package:flutter_start/service/Hive/hive_service.dart';
+import 'package:flutter_start/ViewModel/user_view_model.dart';
+import 'package:provider/provider.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -12,22 +13,26 @@ class SplashScreen extends StatefulWidget {
 }
 
 class SplashScreenState extends State<SplashScreen> {
-  final HiveService _hiveService = HiveService();
   @override
   void initState() {
     super.initState();
-   _checkLoginStatus();
+    _checkLoginStatus();
   }
 
   Future<void> _checkLoginStatus() async {
-    await Future.delayed(const Duration(seconds: 2)); // your splash duration
+    await Future.delayed(const Duration(seconds: 2));
 
-    final user = await _hiveService.getCurrentUser();
+    if(!mounted) return;
+    final userVM = context.read<UserViewModel>();
+    await userVM.getCurrentUser();
+
+    final currentUser = userVM.currentUserPayload;
+    final userRole = userVM.role;
 
     if (!mounted) return;
 
-    if (user != null) {
-      if (user.role == 'admin') {
+    if (currentUser != null) {
+      if (userRole == 'admin') {
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(builder: (_) => const AdminHomeScreen()),

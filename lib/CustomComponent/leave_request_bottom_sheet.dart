@@ -1,7 +1,7 @@
 import 'dart:math';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_start/Model/leave_model.dart';
 import 'package:flutter_start/ViewModel/auth_view_model.dart';
 import 'package:flutter_start/ViewModel/leave_view_model.dart';
 import 'package:flutter_start/ViewModel/request_form_view_model.dart';
@@ -10,13 +10,15 @@ import 'package:flutter_start/Widget/date_pick_label.dart';
 import 'package:flutter_start/Widget/field_label.dart';
 import 'package:flutter_start/Widget/text_field_label.dart';
 import 'package:flutter_start/extensions/date_time_extension.dart';
+import 'package:flutter_start/http/models/request/leave_request.dart';
 import 'package:provider/provider.dart';
 
 class LeaveRequestBottomSheet extends StatefulWidget {
   const LeaveRequestBottomSheet({super.key});
 
   @override
-  State<LeaveRequestBottomSheet> createState() => _LeaveRequestBottomSheetState();
+  State<LeaveRequestBottomSheet> createState() =>
+      _LeaveRequestBottomSheetState();
 }
 
 class _LeaveRequestBottomSheetState extends State<LeaveRequestBottomSheet> {
@@ -47,19 +49,36 @@ class _LeaveRequestBottomSheetState extends State<LeaveRequestBottomSheet> {
   final authVM = AuthViewmodel();
 
   String _generateId() {
-  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
-  final random = Random();
-  return List.generate(8, (index) => chars[random.nextInt(chars.length)]).join();
-}
+    const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+    final random = Random();
+    return List.generate(8, (index) => chars[random.nextInt(chars.length)])
+        .join();
+  }
 
+  Future<void> _showAlert(BuildContext context,
+      {required String title, required String message}) {
+    return showDialog<void>(
+      context: context,
+      builder: (BuildContext context) => AlertDialog(
+        title: Text(title),
+        content: Text(message),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final statusBarHeight = MediaQuery.of(context).padding.top;
-    
+
     return Consumer2<RequestFormViewModel, LeaveViewModel>(
-      builder:(context, vm, lvm, child){
-        return  Stack(
+      builder: (context, vm, lvm, child) {
+        return Stack(
           children: [
             Container(
               height: MediaQuery.of(context).size.height,
@@ -93,7 +112,7 @@ class _LeaveRequestBottomSheetState extends State<LeaveRequestBottomSheet> {
                           ),
                         ),
                         const SizedBox(height: 16),
-            
+
                         // Monthly Leave Status Warning
                         Container(
                           padding: const EdgeInsets.all(12),
@@ -105,7 +124,8 @@ class _LeaveRequestBottomSheetState extends State<LeaveRequestBottomSheet> {
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Icon(Icons.warning_amber, color: Colors.amber.shade700, size: 20),
+                              Icon(Icons.warning_amber,
+                                  color: Colors.amber.shade700, size: 20),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Column(
@@ -121,12 +141,14 @@ class _LeaveRequestBottomSheetState extends State<LeaveRequestBottomSheet> {
                                     SizedBox(height: 7),
                                     Text(
                                       'Used this month: 0',
-                                      style: TextStyle(fontSize: 12, color: Colors.black87),
+                                      style: TextStyle(
+                                          fontSize: 12, color: Colors.black87),
                                     ),
                                     SizedBox(height: 4),
                                     Text(
                                       'Remaining before warning: 5',
-                                      style: TextStyle(fontSize: 12, color: Colors.black87),
+                                      style: TextStyle(
+                                          fontSize: 12, color: Colors.black87),
                                     ),
                                   ],
                                 ),
@@ -135,7 +157,7 @@ class _LeaveRequestBottomSheetState extends State<LeaveRequestBottomSheet> {
                           ),
                         ),
                         const SizedBox(height: 20),
-            
+
                         // Date Fields
                         Row(
                           children: [
@@ -161,7 +183,7 @@ class _LeaveRequestBottomSheetState extends State<LeaveRequestBottomSheet> {
                           ],
                         ),
                         const SizedBox(height: 20),
-            
+
                         // Shift Selection
                         const Text(
                           'Shift',
@@ -193,14 +215,14 @@ class _LeaveRequestBottomSheetState extends State<LeaveRequestBottomSheet> {
                               child: CheckBoxLabel(
                                 label: 'Full-Day',
                                 onChanged: (value) => {
-                                  vm.updateShift('Full-Day'),
+                                  vm.updateShift('Full_Day'),
                                 },
                               ),
                             ),
                           ],
                         ),
                         const SizedBox(height: 20),
-            
+
                         Row(
                           children: [
                             FieldLabel(
@@ -216,31 +238,56 @@ class _LeaveRequestBottomSheetState extends State<LeaveRequestBottomSheet> {
                         TextFieldLabel(),
 
                         const SizedBox(height: 24),
-            
+
                         // Submit Button
                         SizedBox(
                           width: double.infinity,
                           child: ElevatedButton(
                             onPressed: () async {
-                              // Handle submit
-                              lvm.addLeave(
-                                LeaveModel(
-                                  id: _generateId(), 
-                                  name: "Leave Request", 
-                                  description: vm.reasonController.text, 
-                                  leaveType: "", 
-                                  startDate: startDate?.toFormattedDate?? "No Date", 
-                                  endDate: endDate?.toFormattedDate?? "No Date", 
-                                  totalDays: int.parse(_buildDurationText().substring(0, 1)),
-                                  status: "Pending", 
-                                  shift: vm.selectedShift?? "No Shift",
-                                  user: authVM.currentUser,
-                                  createdAt: DateTime.now().toString(), 
-                                  updatedAt: DateTime.now().toString(),
-                                )
-                              );
-                              vm.updateMenuOpen(false);
-                              Navigator.pop(context);
+                              // Validate required fields
+                              if (startDate == null ||
+                                  endDate == null ||
+                                  vm.selectedShift == null ||
+                                  vm.reasonController.text.isEmpty) {
+                                await _showAlert(
+                                  context,
+                                  title: 'Incomplete Information',
+                                  message:
+                                      'Please fill in all required fields before submitting.',
+                                );
+                                return;
+                              }
+
+                        
+                                // Call your API
+                                await lvm.postLeaveRequest(
+                                  vm.selectedShift?.toUpperCase(),
+                                  LeaveRequest(
+                                    startedDate: startDate?.toDdMmYyyy(),
+                                    endedDate: endDate?.toDdMmYyyy(),
+                                    reason: vm.reasonController.text,
+                                  ),
+                                );
+
+                                // Show success alert after creation
+                                if (lvm.status == "CREATED") {
+                                  await _showAlert(
+                                    context,
+                                    title: 'Success',
+                                    message:
+                                        'Your leave request has been submitted successfully.',
+                                  );
+
+                                  vm.updateMenuOpen(false);
+                                  Navigator.pop(context); // close bottom sheet
+                                } else {
+                                    await _showAlert(
+                                    context,
+                                    title: 'Error',
+                                    message:lvm.errorMessage?? "",
+                                  );
+                                }
+                             
                             },
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.blue,
@@ -266,15 +313,16 @@ class _LeaveRequestBottomSheetState extends State<LeaveRequestBottomSheet> {
                             ),
                           ),
                         ),
-                        SizedBox(height: MediaQuery.of(context).viewInsets.bottom),
+                        SizedBox(
+                            height: MediaQuery.of(context).viewInsets.bottom),
                       ],
                     ),
                   ),
                 ),
               ),
             ),
-            
-            // Close Button 
+
+            // Close Button
             Positioned(
               top: statusBarHeight + 50,
               right: 16,
@@ -282,7 +330,7 @@ class _LeaveRequestBottomSheetState extends State<LeaveRequestBottomSheet> {
                 onPressed: () {
                   vm.updateMenuOpen(false);
                   Navigator.pop(context);
-                }, 
+                },
                 style: ElevatedButton.styleFrom(
                   shape: const CircleBorder(),
                   padding: const EdgeInsets.all(10),
@@ -300,7 +348,4 @@ class _LeaveRequestBottomSheetState extends State<LeaveRequestBottomSheet> {
       },
     );
   }
-
-  
 }
-

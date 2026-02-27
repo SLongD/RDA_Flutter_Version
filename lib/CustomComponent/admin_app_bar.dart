@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_start/Notification/notification_view.dart';
 import 'package:flutter_start/ViewModel/auth_view_model.dart';
 import 'package:flutter_start/ViewModel/notification_view_model.dart';
+import 'package:flutter_start/ViewModel/user_view_model.dart';
+import 'package:flutter_start/Widget/profile_image.dart';
 import 'package:flutter_start/calenda.dart';
 import 'package:provider/provider.dart';
 
@@ -27,6 +29,13 @@ class _AdminAppBarState extends State<AdminAppBar> {
     const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     return days[date.weekday - 1];
   }
+  @override
+  void initState(){
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<UserViewModel>(context, listen: false).getCurrentUser();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +43,7 @@ class _AdminAppBarState extends State<AdminAppBar> {
     final weekDates = getCurrentWeekDates();
     final today = DateTime.now();
     final notivm = context.watch<NotificationViewModel>();
-    final currentUserVM = context.watch<AuthViewmodel>();
+    final currentUserVM = context.watch<UserViewModel>();
 
     return Container(
       color: Colors.grey.shade200,
@@ -46,16 +55,17 @@ class _AdminAppBarState extends State<AdminAppBar> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Row(
               children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(30),
-                  child: _buildProfileImage(currentUserVM.currentUser?.image),
-                ),
+                // ClipRRect(
+                //   borderRadius: BorderRadius.circular(30),
+                //   child: _buildProfileImage(currentUserVM.currentUser?.image),
+                // ),
+                ProfileImage(imagePath: currentUserVM.currentUserPayload?.userInfo.image_url),
                 const SizedBox(width: 12),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Welcome back, ${currentUserVM.currentUser?.firstName ?? ''}.',
+                      'Welcome back, ${currentUserVM.currentUserPayload?.fullName}.',
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
@@ -146,20 +156,5 @@ class _AdminAppBarState extends State<AdminAppBar> {
         ],
       ),
     );
-  }
-
-  Widget _buildProfileImage(String? imagePath) {
-    const fallback =
-        "https://i.pinimg.com/736x/3d/71/4f/3d714ff27bc67039cfc70c4b28cac922.jpg";
-
-    if (imagePath == null || imagePath.isEmpty || imagePath == 'null') {
-      return Image.network(fallback, width: 60, height: 60, fit: BoxFit.cover);
-    }
-
-    if (imagePath.startsWith('http')) {
-      return Image.network(imagePath, width: 60, height: 60, fit: BoxFit.cover);
-    }
-
-    return Image.file(File(imagePath), width: 60, height: 60, fit: BoxFit.cover);
   }
 }

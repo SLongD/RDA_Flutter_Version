@@ -4,7 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_start/Login/forgot_password.dart';
 import 'package:flutter_start/Login/login_form.dart';
 import 'package:flutter_start/ViewModel/auth_view_model.dart';
+import 'package:flutter_start/ViewModel/file_view_model.dart';
+import 'package:flutter_start/ViewModel/user_view_model.dart';
 import 'package:flutter_start/Widget/custom_toggle.dart';
+import 'package:flutter_start/Widget/profile_image.dart';
 import 'package:flutter_start/service/Auth/login_service.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons/lucide_icons.dart';
@@ -27,22 +30,16 @@ class _Profile extends State<Profile> {
   bool isSelected = false;
   bool _notificationEnabled = false;
   final authVM = AuthViewmodel();
+  final fileVM = FileViewModel();
   @override
   void initState() {
     super.initState();
     _checkNotificationPermission();
 
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-    await context.read<AuthViewmodel>().loadCurrentUser();
-    if (!mounted) return;
-    final savedImage = context.read<AuthViewmodel>().currentUser?.image;
-    if (savedImage != null && savedImage.isNotEmpty && !savedImage.startsWith('http')) {
-      setState(() {
-        _image = File(savedImage);
-      });
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<UserViewModel>(context, listen: false).getCurrentUser();
     });
-    
+
   }
 
   // Check current notification permission status
@@ -53,47 +50,29 @@ class _Profile extends State<Profile> {
     });
   }
 
-  // Request notification permission
-  Future<void> _toggleNotification(bool value) async {
-    if (value) {
-      // Request permission
-      final status = await Permission.notification.request();
-
-      if (status.isGranted) {
-        setState(() {
-          _notificationEnabled = true;
-        });
-      } else if (status.isPermanentlyDenied) {
-        // Show dialog to open app settings
-        _showSettingsDialog();
-      } else {
-        setState(() {
-          _notificationEnabled = false;
-        });
-      }
-    } else {
-      // Can't programmatically disable, show dialog to open settings
-      _showSettingsDialog();
-    }
-  }
-
-  File? _image;
   final ImagePicker _picker = ImagePicker();
 
   Future<void> _pickImage(ImageSource source) async {
-    final XFile? pickedFile = await _picker.pickImage(
-      source: source,
-      imageQuality: 70, // compress image
-    );
+  final XFile? pickedFile = await _picker.pickImage(
+    source: source,
+    imageQuality: 70,
+  );
 
-    if (pickedFile != null) {
-      final file = File(pickedFile.path);
-      setState(() {
-        _image = File(pickedFile.path);
-      });
-      await authVM.updateProfileImage(file.path);
+  if (pickedFile != null) {
+    if(!mounted) return;
+    final fileVM = context.read<FileViewModel>();
+    final userVM = context.read<UserViewModel>();
+
+    await fileVM.uploadFile(pickedFile.path, 'image/jpeg');
+
+    if (fileVM.payload?.fileUrl != null) {
+      await userVM.changeProfile(fileVM.payload!.fileUrl);
+
+      // 🔥 VERY IMPORTANT → refresh user after change
+      await userVM.getCurrentUser();
     }
   }
+}
 
   void _showImageSourceDialog() {
     showModalBottomSheet(
@@ -125,36 +104,12 @@ class _Profile extends State<Profile> {
     );
   }
 
-  // Show dialog to guide user to settings
-  void _showSettingsDialog() {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Notification Permission'),
-        content: const Text(
-          'Please enable notification permission in Settings to receive updates.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () {
-              Navigator.pop(context);
-              openAppSettings(); // Opens device settings
-            },
-            child: const Text('Open Settings'),
-          ),
-        ],
-      ),
-    );
-  }
 
-  final LoginService _loginService = LoginService();
+  //final LoginService _loginService = LoginService();
 
   void _handleLogout() async {
-    await _loginService.logout();
+     final userVM = context.read<UserViewModel>();
+    await userVM.logout();
     if (!mounted) return;
     Navigator.pushAndRemoveUntil(
       context,
@@ -165,6 +120,7 @@ class _Profile extends State<Profile> {
 
   @override
   Widget build(BuildContext context) {
+    final userViewModel = context.watch<UserViewModel>();
     return Scaffold(
       backgroundColor: Colors.grey.shade100,
       body: SafeArea(
@@ -197,18 +153,7 @@ class _Profile extends State<Profile> {
                           children: [
                             Stack(
                               children: [
-                                CircleAvatar(
-                                  radius: 30,
-                                  backgroundImage: _image != null
-                                      ? FileImage(_image!)
-                                      : (authVM.currentUser?.image != null && 
-                                        !authVM.currentUser!.image!.startsWith('http'))
-                                          ? FileImage(File(authVM.currentUser!.image!))  // saved local path
-                                          : NetworkImage(
-                                              authVM.currentUser?.image ?? 
-                                              "https://i.pinimg.com/736x/3d/71/4f/3d714ff27bc67039cfc70c4b28cac922.jpg"
-                                            ) as ImageProvider,
-                                ),
+                                ProfileImage(imagePath: userViewModel.currentUserPayload?.userInfo.image_url ?? ""),
                                 Positioned(
                                     bottom: -15,
                                     right: -10,
@@ -236,7 +181,7 @@ class _Profile extends State<Profile> {
                                     children: [
                                       Expanded(
                                         child: Text(
-                                          "${authVM.currentUser?.firstName?? " "} ${authVM.currentUser?.lastName?? " "}",
+                                          userViewModel.currentUserPayload?.fullName?? "",
                                           style: TextStyle(
                                               fontWeight: FontWeight.bold,
                                               fontSize: 16),
@@ -250,7 +195,7 @@ class _Profile extends State<Profile> {
                                           color: Colors.lightBlue.shade100,
                                         ),
                                         child: Text(
-                                          authVM.currentUser?.role?? "Student",
+                                          userViewModel.currentUserPayload?.userInfo.role?? " No",
                                           style: TextStyle(
                                             color: Colors.lightBlue,
                                             fontSize: 12,
@@ -260,7 +205,7 @@ class _Profile extends State<Profile> {
                                     ],
                                   ),
                                   Text(
-                                    authVM.currentUser?.email?? "No Email",
+                                    userViewModel.currentUserPayload?.email?? "",
                                     style: TextStyle(
                                         fontSize: 12, color: Colors.grey),
                                   )

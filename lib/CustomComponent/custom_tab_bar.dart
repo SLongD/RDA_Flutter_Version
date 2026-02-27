@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_start/CustomComponent/leave_request_bottom_sheet.dart';
 import 'package:flutter_start/CustomComponent/over_time_request_bottom_sheet.dart';
 import 'package:flutter_start/CustomComponent/permission_request_bottom_sheet.dart';
+import 'package:flutter_start/ViewModel/leave_view_model.dart';
 import 'package:flutter_start/ViewModel/request_form_view_model.dart';
 import 'package:flutter_start/Feature/Request/Student/leave_tab.dart';
 import 'package:flutter_start/Feature/Request/Student/overtime_tab.dart';
@@ -25,6 +26,9 @@ class CustomTabBarState extends State<CustomTabBar>
   void initState() {
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<LeaveViewModel>(context, listen: false).getAllLeaveRequest();
+    });
   }
 
   @override

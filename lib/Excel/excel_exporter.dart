@@ -173,7 +173,7 @@ class ExcelExporter {
     if (fileBytes == null) throw Exception('Failed to generate Excel bytes');
     File(path).writeAsBytesSync(fileBytes);
 
-    debugPrint('📄 Excel saved at: $path'); // copy this path and run: open <path>
+    debugPrint('📄 Excel saved at: $path');
     return path;
   }
 }

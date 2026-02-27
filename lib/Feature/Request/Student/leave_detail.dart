@@ -1,22 +1,24 @@
-import 'dart:io';
+
 
 import 'package:flutter/material.dart';
 import 'package:flutter_start/Feature/Request/Student/leave_tab.dart';
 import 'package:flutter_start/Model/Enum/request_status_color.dart';
-import 'package:flutter_start/Model/leave_model.dart';
 import 'package:flutter_start/ViewModel/auth_view_model.dart';
 import 'package:flutter_start/ViewModel/leave_view_model.dart';
 import 'package:flutter_start/ViewModel/request_form_view_model.dart';
+import 'package:flutter_start/ViewModel/user_view_model.dart';
 import 'package:flutter_start/Widget/check_box_label.dart';
 import 'package:flutter_start/Widget/date_pick_label.dart';
 import 'package:flutter_start/Widget/field_label.dart';
 import 'package:flutter_start/Widget/profile_image.dart';
 import 'package:flutter_start/Widget/text_field_label.dart';
 import 'package:flutter_start/extensions/date_time_extension.dart';
+import 'package:flutter_start/http/models/leave_request_reponse.dart';
+import 'package:flutter_start/http/models/request/leave_request.dart';
 import 'package:provider/provider.dart';
 
 class LeaveDetail extends StatefulWidget {
-  final LeaveModel? detailData;
+  final Item? detailData;
 
   const LeaveDetail({super.key, this.detailData});
   @override
@@ -60,8 +62,8 @@ class _LeaveDetail extends State<LeaveDetail> {
 
   @override
   Widget build(BuildContext context) {
-    RequestStatusColor colorStatus = RequestStatusColor.fromStatus(widget.detailData?.status);
-    final authVM = context.watch<AuthViewmodel>();
+    RequestStatusColor colorStatus = RequestStatusColor.fromStatus(widget.detailData?.statusType);
+    final currentUser = context.watch<UserViewModel>();
     return Consumer2<RequestFormViewModel, LeaveViewModel>(builder: (context, vm, lvm, child){
       return LayoutBuilder(builder: (context, constraints) {
 
@@ -74,7 +76,7 @@ class _LeaveDetail extends State<LeaveDetail> {
             automaticallyImplyLeading: true,
             title: const Text('Leave Detail'),
             actions: [
-              if (widget.detailData?.status == "Pending") PopupMenuButton<String>(
+              if (widget.detailData?.statusType?.toUpperCase() == "Pending".toUpperCase()) PopupMenuButton<String>(
                 icon: const Icon(Icons.more_vert),
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(10),
@@ -131,7 +133,8 @@ class _LeaveDetail extends State<LeaveDetail> {
                       child: GestureDetector(
                         onTap: () {
                           setState(() {
-                            lvm.deleteLeave(widget.detailData?.id?? "No No No");
+                            //lvm.deleteLeave(widget.detailData?.id?? "No No No");
+                            lvm.deleteLeaveRequest(widget.detailData?.leaveId?? "No No");
                             isDeleted = true;
                           });
                           Navigator.pop(context, 'delete');
@@ -171,7 +174,7 @@ class _LeaveDetail extends State<LeaveDetail> {
                 children: [
                   Row(
                     children: [
-                      ProfileImage(imagePath: authVM.currentUser?.image),
+                      ProfileImage(imagePath: currentUser.currentUserPayload?.userInfo.image_url??""),
                       SizedBox(width: 10),
                       Column(
                         mainAxisAlignment: MainAxisAlignment.start,
@@ -182,7 +185,7 @@ class _LeaveDetail extends State<LeaveDetail> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                "${authVM.currentUser?.firstName?? " "} ${authVM.currentUser?.lastName?? " "}",
+                                currentUser.currentUserPayload?.fullName??"",
                                 style: TextStyle(
                                     fontWeight: FontWeight.bold, fontSize: 16),
                               ),
@@ -196,7 +199,7 @@ class _LeaveDetail extends State<LeaveDetail> {
                                   border: Border.all(color: colorStatus.getStatusColor()),
                                 ),
                                 child: Text(
-                                  widget.detailData?.status?? 'Pending',
+                                  widget.detailData?.statusType?? 'Pending',
                                   style: TextStyle(
                                     color: colorStatus.getStatusColor(),
                                     fontSize: 12,
@@ -206,7 +209,7 @@ class _LeaveDetail extends State<LeaveDetail> {
                             ],
                           ),
                           Text(
-                            authVM.currentUser?.email?? "No mail",
+                            currentUser.currentUserPayload?.email?? "No mail",
                             style: TextStyle(fontSize: 12, color: Colors.grey),
                           )
                         ],
@@ -245,9 +248,9 @@ class _LeaveDetail extends State<LeaveDetail> {
                           const SizedBox(height: 10),
                           if (!isEdit) Row(
                             children: [
-                              FieldLabel(value: widget.detailData?.startDate?? "No Date", width: screenWidth * 0.45),
+                              FieldLabel(value: widget.detailData?.startedDate?? "No Date", width: screenWidth * 0.45),
                               SizedBox(width: screenWidth * 0.04),
-                              FieldLabel(label:'End Date' ,value: widget.detailData?.endDate?? "No Date", width: screenWidth * 0.45),
+                              FieldLabel(label:'End Date' ,value: widget.detailData?.endedDate?? "No Date", width: screenWidth * 0.45),
                             ],
                           ),
                           if (isEdit) Row(
@@ -276,9 +279,7 @@ class _LeaveDetail extends State<LeaveDetail> {
                           const SizedBox(height: 20),
                           if (!isEdit) Row(
                             children: [
-                              FieldLabel(label: "Duration", value: (widget.detailData?.totalDays != null)
-                                ? '${widget.detailData!.totalDays} ${widget.detailData!.totalDays > 1 ? 'Days off' : 'Day off'}'
-                                : 'No Duration', icon: Icons.alarm, width: screenWidth * 0.45
+                              FieldLabel(label: "Duration", value: _buildDurationText(), icon: Icons.alarm, width: screenWidth * 0.45
                               ),
                               SizedBox(width: screenWidth * 0.04),
                               FieldLabel(label: "Shift", value: "Morning", icon: Icons.sunny_snowing, width: screenWidth * 0.45, isNoIcon: false),
@@ -331,7 +332,7 @@ class _LeaveDetail extends State<LeaveDetail> {
 
                           if (!isEdit) FieldLabel(
                             label: "Reason for Leave *", 
-                            value: widget.detailData?.description?? "No Reason Provided", 
+                            value: widget.detailData?.reason?? "No Reason Provided", 
                             width: double.infinity, 
                             isNoIcon: true,
                             height: screenHeight * 0.2,
@@ -346,21 +347,11 @@ class _LeaveDetail extends State<LeaveDetail> {
                             child: ElevatedButton(
                               onPressed: () {
                                 // Handle submit
-                                lvm.updateLeave(
-                                  widget.detailData?.id?? "",
-                                  LeaveModel(
-                                    id: widget.detailData?.id?? "", 
-                                    name: "Leave Request", 
-                                    description: vm.reasonController.text, 
-                                    leaveType: "", 
-                                    startDate: startDate?.toFormattedDate?? "No Date", 
-                                    endDate: endDate?.toFormattedDate?? "No Date", 
-                                    totalDays: int.parse(_buildDurationText().substring(0, 1)),
-                                    status: "Pending", 
-                                    shift: vm.selectedShift?? "No Shift",
-                                    user: authVM.currentUser,
-                                    createdAt: DateTime.now().toString(), 
-                                    updatedAt: DateTime.now().toString(),
+                                lvm.updateLeaveRequest(widget.detailData?.leaveId, vm.selectedShift?.toUpperCase(), 
+                                  LeaveRequest(
+                                    startedDate: startDate?.toDdMmYyyy(), 
+                                    endedDate: endDate?.toDdMmYyyy(), 
+                                    reason: vm.reasonController.text
                                   )
                                 );
                                 vm.updateMenuOpen(false);

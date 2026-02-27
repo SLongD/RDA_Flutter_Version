@@ -76,30 +76,30 @@ class _AdminLeaveTab extends State<AdminLeaveTab> {
           ),
 
           // List of leave requests
-          Expanded(
-            child: MediaQuery.removePadding(
-              context: context,
-              removeTop: true,
-              child: ListView.builder(
-                itemCount: lv.leaveData.length,
-                itemBuilder: (context, index) {
-                  final leave = lv.leaveData[index];
-                  return GestureDetector(
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) =>
-                              AdminLeaveDetail(detailData: leave),
-                        ),
-                      );
-                    },
-                    child: AdminRequestCard(requestData: leave),
-                  );
-                },
-              ),
-            ),
-          ),
+          // Expanded(
+          //   child: MediaQuery.removePadding(
+          //     context: context,
+          //     removeTop: true,
+          //     child: ListView.builder(
+          //       itemCount: lv.leavePayload?.items.length,
+          //       itemBuilder: (context, index) {
+          //         final leave = lv.leaveData[index];
+          //         return GestureDetector(
+          //           onTap: () {
+          //             Navigator.push(
+          //               context,
+          //               MaterialPageRoute(
+          //                 builder: (context) =>
+          //                     AdminLeaveDetail(detailData: leave),
+          //               ),
+          //             );
+          //           },
+          //           child: AdminRequestCard(requestData: leave),
+          //         );
+          //       },
+          //     ),
+          //   ),
+          // ),
         ],
       ),
     );
